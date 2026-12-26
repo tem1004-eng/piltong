@@ -371,7 +371,7 @@ tbody th,.date{white-space:nowrap}
       });
   }
   // 수세현황: 이름을 꾹 누르면 이사, 직장, 학교 같은 박스로 옮깁니다. 저장은 서버가 합니다
-  const HOME = '세례교인', BOX = {이사:['🚚','#3b8fd0','#e3f2ff'], 직장:['💼','#2f9a68','#e2f7ec'], 학교:['🎒','#e0962a','#fff1d2'], 출교:['🚪','#8a90a6','#eef0f5'], 사역:['📖','#8f78dd','#ece5ff'], 소천:['🕊️','#6c86b5','#e9effa'], 초신자:['🌱','#e0728a','#ffe8ed']};
+  const HOME = '세례교인', BOX = {이사:['🚚','#3b8fd0','#e3f2ff'], 타교회로:['⛪','#c2664a','#fdebe3'], 직장:['💼','#2f9a68','#e2f7ec'], 학교:['🎒','#e0962a','#fff1d2'], 출교:['🚪','#8a90a6','#eef0f5'], 사역:['📖','#8f78dd','#ece5ff'], 소천:['🕊️','#6c86b5','#e9effa'], 초신자:['🌱','#e0728a','#ffe8ed']};
   let mvBusy = false, mvWait = null;
   const boxes = () => [[HOME, D.baptism.before], ...D.baptism.others];
   const placeOf = who => (D.moves || {})[who] || who.split('/')[0];
