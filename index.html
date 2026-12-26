@@ -229,8 +229,8 @@ tbody th,.date{white-space:nowrap}
 .gc-grid .sun i,.gc-grid .sun{color:var(--red)}.gc-grid .sat i,.gc-grid .sat{color:#2263b8}.gc-grid .now i{background:var(--ink);color:#fff}
 .gc-grid em{display:block;overflow:hidden;padding:1px 5px 1px 7px;border-left:4px solid var(--c);border-radius:5px;background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--ink);font-style:normal;font-size:.8rem;line-height:1.5;white-space:nowrap;text-overflow:ellipsis}
 .gc-grid small{padding-left:5px;color:var(--muted);font-size:.78rem;line-height:1.3}
-.gc-tip{position:fixed;z-index:3;box-sizing:border-box;width:290px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:hidden;padding:10px 14px 12px;border:3px solid var(--ink);border-radius:18px;background:#fffdf2;box-shadow:0 6px 0 rgba(31,43,82,.2);pointer-events:none;animation:gctip .14s ease-out}#gcal>.gc-tip{zoom:1}
-.gc-tip.gc-day h3{font-size:1.1rem}.gc-tip.gc-day li{padding:5px 0}.gc-tip.gc-day li b{overflow-wrap:anywhere}@keyframes gctip{from{opacity:0;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){.gc-tip{animation:none}}
+.gc-tip{position:fixed;z-index:3;box-sizing:border-box;width:290px;max-width:calc(100vw - 16px);max-height:min(400px,calc(100dvh - 16px));overflow:auto;overscroll-behavior:contain;padding:0 14px 12px;border:3px solid var(--ink);border-radius:18px;background:#fffdf2;box-shadow:0 6px 0 rgba(31,43,82,.2);animation:gctip .14s ease-out}#gcal>.gc-tip{zoom:1}
+.gc-tip.gc-day{padding:0 18px 14px}.gc-tip.gc-day h3{position:sticky;top:0;margin:0 -18px;padding:10px 18px 6px;background:#fffdf2;font-size:1.1rem}.gc-tip h3 small{margin-left:8px;font:400 .85rem "Noto Sans KR","Malgun Gothic",sans-serif;color:var(--muted)}.gc-tip.gc-day li{padding:5px 0}.gc-tip.gc-day li b{overflow-wrap:anywhere}@keyframes gctip{from{opacity:0;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){.gc-tip{animation:none}}
 .gc-day{padding:14px 20px 20px}.gc-day h3{margin:0 0 6px;font-size:1.25rem}.gc-day ul{margin:0;padding:0;list-style:none}.gc-day li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:0 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 .gc-day li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}.gc-day li small{grid-column:2;color:var(--muted);overflow-wrap:anywhere}.gc-day p{margin:0}
 .gc-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 20px 20px}.gc-foot p{margin:0;color:var(--muted);font-size:.95rem}.gc-foot a{color:inherit;text-decoration:none}
@@ -501,17 +501,27 @@ tbody th,.date{white-space:nowrap}
   const gcOn = s => (gc.got[gc.m] || []).filter(e => e.start <= s && e.end >= s);
   const gcWhen = e => e.start !== e.end ? `${md(e.start)}${e.time ? ' ' + e.time : ''} ~ ${md(e.end)}${e.until ? ' ' + e.until : ''}` : e.time ? `${e.time} ~ ${e.until}` : '하루 종일';
   const gcList = a => a.length ? `<ul>${a.map(e => `<li style="--c:${hex(e.color)}"><b>${esc(e.title)}</b><small>${esc(gcWhen(e))}${e.place ? ' · ' + esc(e.place) : ''}</small></li>`).join('')}</ul>` : '<p>일정이 없습니다.</p>';
-  // 달력이 작을 때만: 마우스를 올린 날짜 옆에 그날 일정을 띄우고, 날짜를 벗어나면 지웁니다
+  // 달력이 작을 때만: 마우스를 올린 날짜 옆에 그날 일정을 띄웁니다. 날짜와 일정 상자를 모두 벗어나면 지웁니다
+  let gcWait = 0;
+  function gcHover(e){
+    if(e.pointerType !== 'mouse') return;
+    clearTimeout(gcWait); if(e.target.closest('.gc-tip')) return;
+    const b = e.target.closest('[data-day]');
+    if(gcBox.querySelector('.gc-tip')) gcWait = setTimeout(() => gcTip(b && b.isConnected ? b : null), 160); else gcTip(b);   // 상자로 건너가는 동안 바로 사라지지 않게 잠깐 기다립니다
+  }
   function gcTip(b){
+    clearTimeout(gcWait);
     const old = gcBox && gcBox.querySelector('.gc-tip'); if(old && b && old.dataset.for === b.dataset.day) return;
     if(old) old.remove();
     const w = gcBox && gcBox.ownerDocument.defaultView; if(!b || !gc.got[gc.m] || gcLv && w.innerWidth > 900) return;
     const a = gcOn(b.dataset.day), t = gcBox.ownerDocument.createElement('div'), r = b.getBoundingClientRect();
     t.className = 'gc-tip gc-day'; t.dataset.for = b.dataset.day; t.setAttribute('aria-hidden', 'true');
-    t.innerHTML = `<h3 class="jua">${md(b.dataset.day)}</h3>${gcList(a.slice(0, 6))}${a.length > 6 ? `<p>그 밖에 ${a.length - 6}개 더 있습니다. 날짜를 누르면 아래에 모두 나옵니다.</p>` : ''}`;
-    gcBox.append(t);
-    const x = r.right + 6 + t.offsetWidth <= w.innerWidth - 8 ? r.right + 6 : r.left - 6 - t.offsetWidth, beside = x >= 8;   // 옆에 자리가 없으면 위나 아래에 둡니다
-    const y = beside ? r.top : r.bottom + 6 + t.offsetHeight <= w.innerHeight - 8 ? r.bottom + 6 : r.top - 6 - t.offsetHeight;
+    t.innerHTML = `<h3 class="jua">${md(b.dataset.day)}</h3>${gcList(a)}`;
+    gcBox.append(t); const more = t.scrollHeight > t.clientHeight + 1;
+    if(more) t.querySelector('h3').insertAdjacentHTML('beforeend', `<small>${a.length}개 · 휠로 보기</small>`);
+    t.addEventListener('wheel', e => { if(!more) e.preventDefault(); }, {passive:false});   // 상자 위에서 돌린 휠이 뒤의 달력을 움직이지 않게 합니다
+    const x = r.right - 2 + t.offsetWidth <= w.innerWidth - 8 ? r.right - 2 : r.left + 2 - t.offsetWidth, beside = x >= 8;   // 옆에 자리가 없으면 위나 아래에 둡니다
+    const y = beside ? r.top : r.bottom - 2 + t.offsetHeight <= w.innerHeight - 8 ? r.bottom - 2 : r.top + 2 - t.offsetHeight;
     t.style.left = Math.max(8, Math.min(beside ? x : r.left, w.innerWidth - 8 - t.offsetWidth)) + 'px';
     t.style.top = Math.max(8, Math.min(y, w.innerHeight - 8 - t.offsetHeight)) + 'px';
   }
@@ -585,7 +595,7 @@ tbody th,.date{white-space:nowrap}
   function gcStart(w){
     const doc = w ? w.document : document; gcWin = w; gc = {got:{}};
     gcBox = doc.createElement(w ? 'div' : 'dialog'); gcBox.id = 'gcal'; gcBox.setAttribute('aria-label', '구글 캘린더'); gcBox.addEventListener('click', gcClick);
-    gcBox.addEventListener('pointerover', e => { if(e.pointerType === 'mouse') gcTip(e.target.closest('[data-day]')); }); ['pointerleave', 'scroll'].forEach(n => gcBox.addEventListener(n, () => gcTip()));
+    gcBox.addEventListener('pointerover', gcHover); ['pointerleave', 'scroll'].forEach(n => gcBox.addEventListener(n, () => gcTip()));
     if(w){
       doc.documentElement.lang = 'ko'; doc.title = '구글 캘린더'; gcBox.className = 'out';
       document.querySelectorAll('link[rel="stylesheet"],style').forEach(n => doc.head.append(doc.importNode(n, true)));
