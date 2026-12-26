@@ -29,6 +29,7 @@ button,input{font:inherit}
 .gate-card h1{font-size:1.6rem;line-height:1.35}
 .gate-card label{font-weight:700}
 .gate-card input{width:100%;min-height:52px;padding:8px 14px;border:2px solid #a9b3aa;border-radius:10px;background:#fff;color:var(--ink)}
+.gate-card input{text-align:center;font-size:1.5rem;letter-spacing:.5em}.gate-card input:disabled{opacity:.6}.err.wait{color:var(--green)}
 .err{color:#a3271b;font-weight:700;min-height:1.75em}
 
 /* 머리와 메뉴 */
@@ -105,10 +106,9 @@ tbody th,.date{white-space:nowrap}
 <body>
 <div id="gate"><form class="gate-card" id="gate-form">
   <h1>필통목사의<br>목회홈페이지</h1>
-  <label for="ppw">비밀번호를 넣어 주세요</label>
-  <input id="ppw" type="password" autocomplete="off" maxlength="100" required>
+  <label for="ppw">비밀번호 네 자리를 넣어 주세요</label>
+  <input id="ppw" type="password" inputmode="numeric" autocomplete="off" maxlength="4">
   <p class="err" id="gate-err" role="alert"></p>
-  <button class="btn" id="gate-btn">들어가기</button>
 </form></div>
 <div id="site" hidden></div>
 <script>
@@ -119,18 +119,24 @@ tbody th,.date{white-space:nowrap}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let D = null;   // 내용은 화면이 열려 있는 동안만 기억하고, 기기에는 저장하지 않습니다
 
-  $('gate-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const btn = $('gate-btn'), err = $('gate-err');
-    const done = msg => { btn.disabled = false; btn.textContent = '들어가기'; err.textContent = msg || ''; };
-    btn.disabled = true; btn.textContent = '확인 중…'; err.textContent = '';
-    if(!API) return done('아직 서버 주소가 연결되지 않았습니다.');
+  // 네 번째 글자가 들어가면 단추를 누르지 않아도 바로 확인합니다
+  const PW_LEN = 4;
+  function enter(){
+    const pw = $('ppw'), err = $('gate-err');
+    if(pw.disabled || pw.value.length < PW_LEN) return;
+    const say = (msg, wait) => { err.textContent = msg; err.classList.toggle('wait', !!wait); };
+    const retry = msg => { pw.disabled = false; pw.value = ''; say(msg); pw.focus(); };
+    if(!API) return retry('아직 서버 주소가 연결되지 않았습니다.');
+    const body = JSON.stringify({password: pw.value});
+    pw.disabled = true; say('확인 중…', true);
     // text/plain 으로 보내야 구글 서버가 사전 확인(CORS) 없이 받습니다
-    fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({password:$('ppw').value})})
+    fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body})
       .then(r => r.json())
-      .then(out => { if(out && out.ok){ $('ppw').value = ''; done(); openSite(out.data); } else { done(out && out.error || '확인하지 못했습니다.'); $('ppw').select(); } })
-      .catch(() => done('연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
-  });
+      .then(out => { if(out && out.ok){ pw.disabled = false; pw.value = ''; say(''); openSite(out.data); } else retry(out && out.error || '확인하지 못했습니다.'); })
+      .catch(() => retry('연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+  }
+  $('ppw').addEventListener('input', enter);
+  $('gate-form').addEventListener('submit', e => { e.preventDefault(); enter(); });
 
   const PAGES = [['home','처음'],['focus','목회 중점'],['months','월별 일정'],['evangelism','전도주일'],['groups','우림과 둠밈'],['ministry','사역과 담당'],['review','점검과 확정']];
   const p = (t, c) => `<p class="${c || 'lead'}">${esc(t)}</p>`;
