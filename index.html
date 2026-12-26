@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>구미은혜로교회 목회 홈페이지</title>
+<style>
+:root{--ink:#26302b;--muted:#5f6a63;--line:#d9ddd3;--paper:#f8f7f1;--card:#fff;--green:#2f4a3f;--green-soft:#e6ede6;--gold:#8a6420;--gold-soft:#f5ead2;--blue:#2d5273;--blue-soft:#e4ecf3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.75 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+.motto{font-family:"Noto Serif KR","Batang","AppleMyungjo",serif}
+h2{font-size:1.75rem;line-height:1.35;font-weight:700}
+h2:not(:first-child){margin-top:26px}
+h3{font-size:1.15rem;line-height:1.5;font-weight:700}
+button,input{font:inherit}
+:focus-visible{outline:3px solid #c98a1b;outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn.line{background:transparent;color:inherit;border:1px solid currentColor;min-height:44px;padding:6px 16px;font-size:.95rem}
+.more{justify-self:start;background:none;border:0;padding:8px 0;min-height:44px;color:var(--green);font-weight:700;text-decoration:underline;cursor:pointer}
+[hidden]{display:none!important}
+
+/* 비밀번호 확인 */
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--green)}
+.gate-card{width:100%;max-width:420px;background:var(--card);border-radius:16px;padding:32px 26px;display:grid;gap:14px}
+.gate-card h1{font-size:1.6rem;line-height:1.35}
+.gate-card label{font-weight:700}
+.gate-card input{width:100%;min-height:52px;padding:8px 14px;border:2px solid #a9b3aa;border-radius:10px;background:#fff;color:var(--ink)}
+.err{color:#a3271b;font-weight:700;min-height:1.75em}
+
+/* 머리와 메뉴 */
+header{background:var(--green);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.top b{font-size:1.1rem}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;overflow-x:auto;scrollbar-width:none;position:relative}
+nav button{flex:0 0 auto;padding:12px 14px;background:none;border:0;border-bottom:4px solid transparent;color:var(--muted);font-weight:700;cursor:pointer}
+nav button[aria-current]{color:var(--green);border-color:var(--gold)}
+main{padding-top:36px!important;padding-bottom:72px!important}
+main section{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.lead{max-width:44em}
+.note{color:var(--muted);font-size:.95rem;max-width:46em}
+
+/* 첫 화면 */
+.hero{background:var(--green);color:#fff;padding:24px 0 48px}
+.motto{font-size:clamp(1.9rem,5vw,3.1rem);line-height:1.35;font-weight:700;max-width:14em;text-wrap:balance}
+.verse{color:#f1d79c;font-size:1.2rem;margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.two>div{display:grid;gap:12px}
+.events{list-style:none;padding:0}
+.events li{display:grid;grid-template-columns:7.6em 1fr auto;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:baseline}
+.events time{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.dday{font-size:.9rem;color:var(--muted);white-space:nowrap}
+dl.kv{display:grid;grid-template-columns:auto 1fr}
+dl.kv dt{font-weight:700;color:var(--gold);padding:10px 18px 10px 0;border-top:1px solid var(--line);max-width:10em}
+dl.kv dd{padding:10px 0;border-top:1px solid var(--line)}
+
+/* 표: 좁은 화면에서는 한 줄씩 풀어서 보여 줍니다 */
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border:1px solid var(--line)}
+thead th{background:var(--green-soft);font-size:.95rem}
+tbody th,.date{white-space:nowrap}
+
+/* 월별 */
+.months{display:grid;gap:10px}
+.months details{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.months summary{display:grid;grid-template-columns:3.4em 3.6em 1fr;gap:10px;align-items:center;padding:13px 16px;cursor:pointer;list-style:none;font-weight:700}
+.months summary::-webkit-details-marker{display:none}
+.months summary b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.tag{font-size:.88rem;text-align:center;border-radius:6px;padding:1px 6px;background:#e9e9e2;color:#454c47}
+.tag.선교{background:var(--blue-soft);color:var(--blue)}.tag.교육{background:var(--green-soft);color:var(--green)}.tag.섬김{background:var(--gold-soft);color:#6d4d14}
+.months dl{padding:0 16px 14px}
+.months details.now{border:2px solid var(--gold)}
+
+/* 축복조: 회중석에서 본 자리 그대로 좌우로 놓습니다 */
+.seat{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.front{grid-column:1/-1;text-align:center;border-bottom:3px solid var(--gold);padding-bottom:6px;color:var(--gold);font-weight:700}
+.group{background:var(--card);border:1px solid var(--line);border-top:8px solid var(--c);border-radius:10px;padding:18px;display:grid;gap:12px;align-content:start}
+.group h3{font-size:1.45rem}
+.group .note{margin-top:-10px}
+.leaders{background:var(--s);border-radius:8px;padding:10px 14px;font-weight:700}
+.names{list-style:none;padding:0;columns:2;column-gap:18px}
+.names li{padding:3px 0;break-inside:avoid}
+.next{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.next>div{border-top:3px solid var(--gold);padding-top:8px}
+.next .names{columns:1}
+.aims{padding-left:1.4em}
+@media(max-width:760px){
+ body{font-size:17px}h2{font-size:1.5rem}
+ .two,.seat{grid-template-columns:1fr;gap:24px}.front{display:none}
+ .events li{grid-template-columns:1fr auto}.events time{grid-column:1/-1;margin-bottom:-10px}
+ .next{grid-template-columns:1fr}
+ table,tbody,tr,td,tbody th{display:block}thead{display:none}
+ tbody tr{border:1px solid var(--line);border-bottom:0;padding:12px 14px}tbody tr:last-child{border-bottom:1px solid var(--line)}
+ td,tbody th{border:0;padding:3px 0;white-space:normal}tbody th{font-size:1.1rem;color:var(--green)}
+ td::before{content:attr(data-h);display:block;font-size:.88rem;font-weight:700;color:var(--gold)}
+}
+@media print{header,nav{display:none}body{font-size:11pt;background:#fff}main{padding:0!important}.hero{background:#fff;color:#000;padding:0 0 16px}.verse{color:#000}}
+</style>
+<!--PREVIEW-->
+</head>
+<body>
+<div id="gate"><form class="gate-card" id="gate-form">
+  <h1>구미은혜로교회<br>목회 홈페이지</h1>
+  <label for="ppw">비밀번호를 넣어 주세요</label>
+  <input id="ppw" type="password" autocomplete="off" maxlength="100" required>
+  <p class="err" id="gate-err" role="alert"></p>
+  <button class="btn" id="gate-btn">들어가기</button>
+</form></div>
+<div id="site" hidden></div>
+<script>
+(function(){
+  'use strict';
+  const API = '';   // script.google.com 웹 앱 주소 (https://script.google.com/macros/s/…/exec)
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let D = null;   // 내용은 화면이 열려 있는 동안만 기억하고, 기기에는 저장하지 않습니다
+
+  $('gate-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = $('gate-btn'), err = $('gate-err');
+    const done = msg => { btn.disabled = false; btn.textContent = '들어가기'; err.textContent = msg || ''; };
+    btn.disabled = true; btn.textContent = '확인 중…'; err.textContent = '';
+    if(!API) return done('아직 서버 주소가 연결되지 않았습니다.');
+    // text/plain 으로 보내야 구글 서버가 사전 확인(CORS) 없이 받습니다
+    fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({password:$('ppw').value})})
+      .then(r => r.json())
+      .then(out => { if(out && out.ok){ $('ppw').value = ''; done(); openSite(out.data); } else { done(out && out.error || '확인하지 못했습니다.'); $('ppw').select(); } })
+      .catch(() => done('연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+  });
+
+  const PAGES = [['home','처음'],['focus','목회 중점'],['months','월별 일정'],['evangelism','전도주일'],['groups','우림과 둠밈'],['ministry','사역과 담당'],['review','점검과 확정']];
+  const p = (t, c) => `<p class="${c || 'lead'}">${esc(t)}</p>`;
+  const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map((c, i) => `<td data-h="${esc(head[i + 1])}"${/^[\d/~]+$/.test(c) ? ' class="date"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const list = (a, tag, cls) => `<${tag || 'ul'} class="${cls || 'aims'}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</${tag || 'ul'}>`;
+  const kv = rows => `<dl class="kv">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`;
+
+  // 날짜는 한국 시간으로 셉니다
+  const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
+  const md = s => { const d = new Date(s + 'T00:00:00Z'); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${'일월화수목금토'[d.getUTCDay()]})`; };
+  const nthSunday = (m, n) => { const w = new Date(Date.UTC(2027, m - 1, 1)).getUTCDay(); return `${m}월 ${1 + (7 - w) % 7 + (n - 1) * 7}일`; };
+  const month = () => { const t = today(); return t < '2027-01-01' ? 1 : t > '2027-12-31' ? 12 : Number(t.slice(5, 7)); };
+
+  const V = {
+    home(){
+      const t = today(), up = D.events.filter(e => (e.end || e.date) >= t).slice(0, 6), m = month(), r = D.months.rows[m - 1];
+      return `<div class="two"><div><h2>다가오는 일정</h2>${up.length ? `<ul class="events">${up.map(e => { const n = day(e.date) - day(t); return `<li><time datetime="${e.date}">${md(e.date)}</time><span>${esc(e.title)}${e.end ? `<br><span class="note">${md(e.end)}까지</span>` : ''}</span><span class="dday">${n > 0 ? n + '일 남음' : n === 0 ? '오늘' : '진행 중'}</span></li>`; }).join('')}</ul>` : p('2027년 일정을 모두 마쳤습니다.')}<button type="button" class="more" data-go="months">한 해 일정 모두 보기</button></div>
+      <div><h2>${esc(r[0])}: ${esc(r[2])}</h2>${kv([['강조', r[1]], ['할 일', r[4]], ['둘째 주일', nthSunday(m, 2) + ' · 협동목사 찬양인도와 오후예배, 온 세대 예배'], ['셋째 주일', nthSunday(m, 3) + ' · 전도사 오후예배 인도']])}</div></div>
+      <h2>한 해를 여는 말씀</h2>${p(D.intro)}${p(D.verseNote)}${table(['구분', '성구', '말씀의 초점'], D.verses)}
+      <h2>섬기는 분들</h2>${kv(D.staff)}`;
+    },
+    focus: () => `<h2>목회 중점</h2>${p(D.focus.intro)}${table(['구분', '이어받는 5대 소망', '2027년에 할 일', '연말에 확인할 것'], D.focus.rows)}<h2>2026년에서 2027년으로</h2>${p(D.now.intro)}${table(['영역', '2026년 모습', '2027년의 과제'], D.now.rows)}${p(D.now.note, 'note')}`,
+    months: () => `<h2>월별 목회 일정</h2>${D.months.intro.map(x => p(x)).join('')}<div class="months">${D.months.rows.map((r, i) => `<details${i + 1 === month() ? ' open class="now"' : ''}><summary><b>${esc(r[0])}</b><span class="tag ${esc(r[1])}">${esc(r[1])}</span><span>${esc(r[2])}</span></summary>${kv([['날짜', r[3]], ['사역', r[4]]])}</details>`).join('')}</div>${p(D.months.note, 'note')}`,
+    evangelism: () => `<h2>행복나눔총동원전도주일</h2>${p(D.evangelism.intro)}${table(['시기', '상반기', '하반기', '할 일', '맡는 이(안)'], D.evangelism.steps)}<h2>준비주간 기도</h2>${p(D.evangelism.prayNote)}${table(['요일', '기도 제목', '준비할 일'], D.evangelism.prayer)}`,
+    groups(){
+      const c = {우림:['#2d5273','#e4ecf3'], 둠밈:['#8a6420','#f5ead2']};
+      return `<h2>우림과 둠밈</h2>${D.groups.intro.map(x => p(x)).join('')}${list(D.groups.aims)}
+      <div class="seat"><div class="front">강단 (회중석에서 볼 때)</div>${Object.entries(D.groups.list).map(([k, g]) => `<div class="group" style="--c:${c[k][0]};--s:${c[k][1]}"><h3>${esc(k)}조</h3><p class="note">${esc(g.seat)} 자리 · 조장 ${g.leaders.length}명, 조원 ${g.members.length}명</p><p class="leaders">조장: ${esc(g.leaders.join(', '))}</p>${list(g.members, 'ul', 'names')}</div>`).join('')}</div>
+      <h2>다음 세대</h2><div class="next">${Object.entries(D.groups.next).map(([k, a]) => `<div><h3>${esc(k)} ${a.length}명</h3>${list(a, 'ul', 'names')}</div>`).join('')}</div>`;
+    },
+    ministry: () => `<h2>사역과 담당</h2>${p(D.ministry.intro)}${table(['사역', '핵심 내용', '집중 시기', '담당'], D.ministry.rows)}`,
+    review: () => `<h2>분기별 점검</h2>${p(D.review.intro)}${list(D.review.items, 'ol')}<h2>확정한 사항</h2>${p(D.decided.intro)}${kv(D.decided.items.map(x => { const i = x.indexOf(': '); return [x.slice(0, i).replace(/ (확정|확인)$/, ''), x.slice(i + 2)]; }))}`
+  };
+  function openSite(data){
+    D = data;
+    $('gate').hidden = true; $('site').hidden = false;
+    $('site').innerHTML = `<header><div class="wrap top"><b>구미은혜로교회 목회 홈페이지</b><button type="button" class="btn line" id="lock">잠그기</button></div></header>
+    <div class="hero" id="hero"><div class="wrap"><h1 class="motto">${esc(D.motto)}</h1><p class="verse">2027년 주제 성구 · ${esc(D.verse)}</p></div></div>
+    <nav aria-label="목회 홈페이지 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}">${x[1]}</button>`).join('')}</div></nav><main class="wrap"><section id="view"></section></main>`;
+    $('lock').addEventListener('click', () => { D = null; $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); });
+    show('home');
+  }
+  function show(k){
+    $('hero').hidden = k !== 'home';
+    $('view').innerHTML = V[k]();
+    document.querySelectorAll('nav button').forEach(a => { if(a.dataset.go === k){ a.setAttribute('aria-current', 'page'); const w = a.parentNode; w.scrollLeft = a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2; } else a.removeAttribute('aria-current'); });
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b && D) show(b.dataset.go); });
+  if(window.PREVIEW) openSite(window.PREVIEW); else $('ppw').focus();
+})();
+</script>
+</body>
+</html>
