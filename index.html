@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>구미은혜로교회 목회 홈페이지</title>
+<title>필통목사의 목회홈페이지</title>
 <style>
 :root{--ink:#26302b;--muted:#5f6a63;--line:#d9ddd3;--paper:#f8f7f1;--card:#fff;--green:#2f4a3f;--green-soft:#e6ede6;--gold:#8a6420;--gold-soft:#f5ead2;--blue:#2d5273;--blue-soft:#e4ecf3}
 *{box-sizing:border-box}
@@ -104,7 +104,7 @@ tbody th,.date{white-space:nowrap}
 </head>
 <body>
 <div id="gate"><form class="gate-card" id="gate-form">
-  <h1>구미은혜로교회<br>목회 홈페이지</h1>
+  <h1>필통목사의<br>목회홈페이지</h1>
   <label for="ppw">비밀번호를 넣어 주세요</label>
   <input id="ppw" type="password" autocomplete="off" maxlength="100" required>
   <p class="err" id="gate-err" role="alert"></p>
@@ -168,9 +168,9 @@ tbody th,.date{white-space:nowrap}
   function openSite(data){
     D = data;
     $('gate').hidden = true; $('site').hidden = false;
-    $('site').innerHTML = `<header><div class="wrap top"><b>구미은혜로교회 목회 홈페이지</b><button type="button" class="btn line" id="lock">잠그기</button></div></header>
+    $('site').innerHTML = `<header><div class="wrap top"><b>필통목사의 목회홈페이지</b><button type="button" class="btn line" id="lock">잠그기</button></div></header>
     <div class="hero" id="hero"><div class="wrap"><h1 class="motto">${esc(D.motto)}</h1><p class="verse">2027년 주제 성구 · ${esc(D.verse)}</p></div></div>
-    <nav aria-label="목회 홈페이지 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}">${x[1]}</button>`).join('')}</div></nav><main class="wrap"><section id="view"></section></main>`;
+    <nav aria-label="목회홈페이지 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}">${x[1]}</button>`).join('')}</div></nav><main class="wrap"><section id="view"></section></main>`;
     $('lock').addEventListener('click', () => { D = null; $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); });
     show('home');
   }
