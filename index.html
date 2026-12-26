@@ -114,7 +114,7 @@ tbody th,.date{white-space:nowrap}
 <script>
 (function(){
   'use strict';
-  const API = '';   // script.google.com 웹 앱 주소 (https://script.google.com/macros/s/…/exec)
+  const API = 'https://script.google.com/macros/s/AKfycbxh9cKlBtj4qflDbt8rd_EJFJTPPM3AtCw3m0VdkrJgUvP2gPJlhm8sBbCGiaxtYhE2BA/exec';   // script.google.com 웹 앱 주소 (https://script.google.com/macros/s/…/exec)
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let D = null;   // 내용은 화면이 열려 있는 동안만 기억하고, 기기에는 저장하지 않습니다
