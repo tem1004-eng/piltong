@@ -226,6 +226,8 @@ tbody th,.date{white-space:nowrap}
 .gc-grid .sun i,.gc-grid .sun{color:var(--red)}.gc-grid .sat i,.gc-grid .sat{color:#2263b8}.gc-grid .now i{background:var(--ink);color:#fff}
 .gc-grid em{display:block;overflow:hidden;padding:1px 5px 1px 7px;border-left:4px solid var(--c);border-radius:5px;background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--ink);font-style:normal;font-size:.8rem;line-height:1.5;white-space:nowrap;text-overflow:ellipsis}
 .gc-grid small{padding-left:5px;color:var(--muted);font-size:.78rem;line-height:1.3}
+.gc-tip{position:fixed;z-index:3;box-sizing:border-box;width:290px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:hidden;padding:10px 14px 12px;border:3px solid var(--ink);border-radius:18px;background:#fffdf2;box-shadow:0 6px 0 rgba(31,43,82,.2);pointer-events:none;animation:gctip .14s ease-out}#gcal>.gc-tip{zoom:1}
+.gc-tip.gc-day h3{font-size:1.1rem}.gc-tip.gc-day li{padding:5px 0}.gc-tip.gc-day li b{overflow-wrap:anywhere}@keyframes gctip{from{opacity:0;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){.gc-tip{animation:none}}
 .gc-day{padding:14px 20px 20px}.gc-day h3{margin:0 0 6px;font-size:1.25rem}.gc-day ul{margin:0;padding:0;list-style:none}.gc-day li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:0 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 .gc-day li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}.gc-day li small{grid-column:2;color:var(--muted);overflow-wrap:anywhere}.gc-day p{margin:0}
 .gc-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 20px 20px}.gc-foot p{margin:0;color:var(--muted);font-size:.95rem}.gc-foot a{color:inherit;text-decoration:none}
@@ -490,16 +492,32 @@ tbody th,.date{white-space:nowrap}
   let gc = null, gcBox = null, gcWin = null;   // gc = {m: 보는 달, d: 고른 날, got: {달: 일정}, err}, 달력 상자, 크롬 밖에 띄운 창
   const addDay = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#4aa8e0';
+  const gcOn = s => (gc.got[gc.m] || []).filter(e => e.start <= s && e.end >= s);
+  const gcWhen = e => e.start !== e.end ? `${md(e.start)}${e.time ? ' ' + e.time : ''} ~ ${md(e.end)}${e.until ? ' ' + e.until : ''}` : e.time ? `${e.time} ~ ${e.until}` : '하루 종일';
+  const gcList = a => a.length ? `<ul>${a.map(e => `<li style="--c:${hex(e.color)}"><b>${esc(e.title)}</b><small>${esc(gcWhen(e))}${e.place ? ' · ' + esc(e.place) : ''}</small></li>`).join('')}</ul>` : '<p>일정이 없습니다.</p>';
+  // 달력이 작을 때만: 마우스를 올린 날짜 옆에 그날 일정을 띄우고, 날짜를 벗어나면 지웁니다
+  function gcTip(b){
+    const old = gcBox && gcBox.querySelector('.gc-tip'); if(old && b && old.dataset.for === b.dataset.day) return;
+    if(old) old.remove();
+    const w = gcBox && gcBox.ownerDocument.defaultView; if(!b || !gc.got[gc.m] || gcLv && w.innerWidth > 900) return;
+    const a = gcOn(b.dataset.day), t = gcBox.ownerDocument.createElement('div'), r = b.getBoundingClientRect();
+    t.className = 'gc-tip gc-day'; t.dataset.for = b.dataset.day; t.setAttribute('aria-hidden', 'true');
+    t.innerHTML = `<h3 class="jua">${md(b.dataset.day)}</h3>${gcList(a.slice(0, 6))}${a.length > 6 ? `<p>그 밖에 ${a.length - 6}개 더 있습니다. 날짜를 누르면 아래에 모두 나옵니다.</p>` : ''}`;
+    gcBox.append(t);
+    const x = r.right + 6 + t.offsetWidth <= w.innerWidth - 8 ? r.right + 6 : r.left - 6 - t.offsetWidth, beside = x >= 8;   // 옆에 자리가 없으면 위나 아래에 둡니다
+    const y = beside ? r.top : r.bottom + 6 + t.offsetHeight <= w.innerHeight - 8 ? r.bottom + 6 : r.top - 6 - t.offsetHeight;
+    t.style.left = Math.max(8, Math.min(beside ? x : r.left, w.innerWidth - 8 - t.offsetWidth)) + 'px';
+    t.style.top = Math.max(8, Math.min(y, w.innerHeight - 8 - t.offsetHeight)) + 'px';
+  }
   function gcDraw(){
     const box = gcBox, at = box.ownerDocument.activeElement, {m, d, got, err} = gc, ev = got[m], t = today(), first = addDay(m + '-01', -new Date(m + '-01T00:00:00Z').getUTCDay());
-    const on = s => (ev || []).filter(e => e.start <= s && e.end >= s), rows = addDay(first, 35).slice(0, 7) === m ? 42 : 35;
+    const on = gcOn, rows = addDay(first, 35).slice(0, 7) === m ? 42 : 35;
     const cells = Array.from({length:rows}, (_, i) => { const s = addDay(first, i), a = on(s); return `<button type="button" data-day="${s}" aria-pressed="${s === d}" aria-label="${md(s)}, 일정 ${a.length}개" class="${['sun', '', '', '', '', '', 'sat'][i % 7]}${s.slice(0, 7) !== m ? ' out' : ''}${s === t ? ' now' : ''}"><i>${Number(s.slice(8))}</i>${a.slice(0, a.length > 3 ? 2 : 3).map(e => `<em style="--c:${hex(e.color)}">${e.time && e.start === s ? esc(e.time) + ' ' : ''}${esc(e.title)}</em>`).join('')}${a.length > 3 ? `<small>+${a.length - 2}</small>` : ''}</button>`; }).join('');
-    const day = on(d), when = e => e.start !== e.end ? `${md(e.start)}${e.time ? ' ' + e.time : ''} ~ ${md(e.end)}${e.until ? ' ' + e.until : ''}` : e.time ? `${e.time} ~ ${e.until}` : '하루 종일';
     const focus = at && at !== box && box.contains(at) ? at.id || at.dataset.day : '';
     box.style.setProperty('--r', rows / 7);
     box.innerHTML = `<div class="gc-top jua"><button type="button" class="btn" id="gc-prev" aria-label="이전 달">◀</button><b aria-live="polite">${m.slice(0, 4)}년 ${Number(m.slice(5))}월</b><button type="button" class="btn" id="gc-next" aria-label="다음 달">▶</button><button type="button" class="btn" id="gc-now">오늘</button><div class="gc-size" role="group" aria-label="달력 크기">${GC_SIZE.map((x, i) => `<button type="button" id="gc-s${i}" aria-pressed="${i === gcLv}">${x[0]}</button>`).join('')}</div><button type="button" class="btn" id="gc-x" aria-label="달력 닫기">✕</button></div>
       <div class="gc-grid${ev ? '' : ' gc-wait'}">${[...'일월화수목금토'].map((w, i) => `<span class="jua ${i ? i === 6 ? 'sat' : '' : 'sun'}">${w}</span>`).join('')}${cells}</div>
-      <div class="gc-day"><h3>${md(d)}</h3>${err ? `<p class="err" role="alert">${esc(err)}</p><button type="button" class="btn" id="gc-again">다시 불러오기</button>` : !ev ? '<p>일정을 가져오는 중…</p>' : day.length ? `<ul>${day.map(e => `<li style="--c:${hex(e.color)}"><b>${esc(e.title)}</b><small>${esc(when(e))}${e.place ? ' · ' + esc(e.place) : ''}</small></li>`).join('')}</ul>` : '<p>일정이 없습니다.</p>'}</div>
+      <div class="gc-day"><h3>${md(d)}</h3>${err ? `<p class="err" role="alert">${esc(err)}</p><button type="button" class="btn" id="gc-again">다시 불러오기</button>` : !ev ? '<p>일정을 가져오는 중…</p>' : gcList(on(d))}</div>
       <div class="gc-foot"><p>일정을 넣거나 고치는 것은 구글 캘린더에서 합니다.</p><a class="btn jua" href="https://calendar.google.com/calendar/r/month/${m.slice(0, 4)}/${Number(m.slice(5))}/1" target="_blank" rel="noopener">구글 캘린더 열기 ↗</a></div>`;
     if(focus) (box.querySelector('#' + (/^\d/.test(focus) ? 'none' : focus)) || box.querySelector(`[data-day="${focus}"]`) || box.querySelector('#gc-x')).focus({preventScroll:true});
   }
@@ -522,6 +540,7 @@ tbody th,.date{white-space:nowrap}
   const gcFull = d => d.fullscreenElement || d.webkitFullscreenElement;
   function gcRect(n){ const c = (gcWin || window).screen, [, a, b] = GC_SIZE[n], w = Math.round(c.availWidth * a), h = Math.round(c.availHeight * b); return n ? [w, h] : [Math.min(900, w), Math.min(860, h)]; }
   function gcLook(){
+    gcTip();
     gcBox.style.setProperty('--z', GC_SIZE[gcLv][3]); gcBox.classList.toggle('max', !gcWin && gcLv > 1);
     GC_SIZE.forEach((x, i) => { const b = gcBox.querySelector('#gc-s' + i); if(b) b.setAttribute('aria-pressed', i === gcLv); });
   }
@@ -560,6 +579,7 @@ tbody th,.date{white-space:nowrap}
   function gcStart(w){
     const doc = w ? w.document : document; gcWin = w; gc = {got:{}};
     gcBox = doc.createElement(w ? 'div' : 'dialog'); gcBox.id = 'gcal'; gcBox.setAttribute('aria-label', '구글 캘린더'); gcBox.addEventListener('click', gcClick);
+    gcBox.addEventListener('pointerover', e => { if(e.pointerType === 'mouse') gcTip(e.target.closest('[data-day]')); }); ['pointerleave', 'scroll'].forEach(n => gcBox.addEventListener(n, () => gcTip()));
     if(w){
       doc.documentElement.lang = 'ko'; doc.title = '구글 캘린더'; gcBox.className = 'out';
       document.querySelectorAll('link[rel="stylesheet"],style').forEach(n => doc.head.append(doc.importNode(n, true)));
