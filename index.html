@@ -235,13 +235,13 @@ tbody th,.date{white-space:nowrap}
 .gc-day li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}.gc-day li small{grid-column:2;color:var(--muted);overflow-wrap:anywhere}.gc-day p{margin:0}
 .gc-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 20px 20px}.gc-foot p{margin:0;color:var(--muted);font-size:.95rem}.gc-foot a{color:inherit;text-decoration:none}
 .gc-wait{opacity:.45}
-.subs{display:flex;flex-wrap:wrap;gap:10px}.subs .btn{font-size:1.08rem;box-shadow:0 3px 0 var(--ink)}.subs .btn:hover{background:color-mix(in srgb,var(--pc) 45%,#fff)}.subs [aria-current]{background:var(--pc)}.names small{color:var(--muted);font-size:.85rem}
+.subs{display:flex;flex-wrap:wrap;gap:10px}.subs .btn{font-size:1.08rem;box-shadow:0 3px 0 var(--ink)}.subs .btn:hover{background:color-mix(in srgb,var(--pc) 45%,#fff)}.subs [aria-current]{background:var(--pc)}.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.posts .group{background:linear-gradient(var(--s),#fff 90px)}.posts h3{font-size:1.45rem}.posts h3 small{color:var(--muted);font-size:1rem}.posts .names{columns:1}
 .k0{--k:var(--sky)}.k1{--k:var(--pink)}.k2{--k:var(--mint)}.k3{--k:var(--yellow)}
 .tally{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0}.tally div{padding:12px 16px;border:2px solid var(--line);border-top:8px solid var(--k);border-radius:16px;background:#fff}.tally dt{color:var(--muted)}.tally dd{margin:0;font-family:"Jua","Malgun Gothic",sans-serif;font-size:1.7rem}
 .rites{margin:0;padding:4px 20px;list-style:none;border:2px solid var(--line);border-radius:18px;background:#fff}.rites li{display:grid;grid-template-columns:13.5em minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:2px dotted var(--line)}.rites li:first-child{border-top:0}.rites time{font-weight:700}
 .rites p{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:10px;align-items:start;margin:0;max-width:none}.rites p+p{margin-top:6px}.rites p b{padding:0 8px;border-radius:999px;background:var(--k);text-align:center;font-size:.95rem}.rites small{color:var(--muted)}
 .names.card{margin:0;padding:14px 20px;columns:4;border:2px solid var(--line);border-radius:18px;background:#fff}.folds .names{margin:0;padding:6px 20px 16px;columns:4}
-@media(max-width:760px){.tally{grid-template-columns:1fr 1fr}.rites li{grid-template-columns:1fr}.names.card,.folds .names{columns:2}}
+@media(max-width:760px){.posts{grid-template-columns:1fr}.posts .names{columns:2}.tally{grid-template-columns:1fr 1fr}.rites li{grid-template-columns:1fr}.names.card,.folds .names{columns:2}}
 @media(max-width:480px){.subs{flex-wrap:nowrap;gap:6px}.subs .btn{flex:1 1 auto;padding:6px 4px;font-size:1rem;white-space:nowrap}}
 @media(max-width:640px){.gc-top{flex-wrap:wrap;gap:5px;padding:20px 10px 10px}.gc-size{order:9;width:100%}.gc-size button{flex:1;padding:0 4px}.gc-top b{min-width:0;flex:1;font-size:1.2rem}.gc-top .btn{padding:4px 8px}.gc-grid{margin:10px 8px 0}.gc-grid button{min-height:52px;padding:3px 2px;align-items:center;gap:2px}.gc-grid em{width:26px;height:6px;padding:0;border:0;border-radius:3px;background:var(--c);font-size:0;flex:none}.gc-grid small{padding:0;font-size:.7rem}}
 @media(pointer:coarse) and (max-width:640px),(pointer:coarse) and (max-height:500px){#gc-open{display:none}}   /* 스마트폰에서는 구글캘린더 버튼을 숨깁니다 */
@@ -639,12 +639,7 @@ tbody th,.date{white-space:nowrap}
     focus: () => `<h2>목회 중점</h2>${p(D.focus.intro)}${table(['구분', '이어받는 5대 소망', '2027년에 할 일', '연말에 확인할 것'], D.focus.rows)}<h2>2026년에서 2027년으로</h2>${p(D.now.intro)}${table(['영역', '2026년 모습', '2027년의 과제'], D.now.rows)}${p(D.now.note, 'note')}<h2>매달 온 세대 예배 체크리스트</h2>${checks(D.items.filter(x => x.kind === 'a'))}`,
     months: () => `<div class="hrow"><h2>월별 목회 일정</h2><button type="button" class="btn jua" id="gc-open">${GCAL}구글캘린더</button></div>${D.months.intro.map(x => p(x)).join('')}<div class="months">${D.months.rows.map((r, i) => `<details${i + 1 === month() ? ' open class="now"' : ''}><summary><i>${ICON[i]}</i><b>${esc(r[0])}</b><span class="tag ${esc(r[1])}">${esc(r[1])}</span><span>${esc(r[2])}</span></summary>${kv([['날짜', r[3]], ['사역', r[4]]])}${checks(D.items.filter(x => x.kind !== 's' && Number(x.date.slice(5, 7)) === i + 1), '체크리스트')}</details>`).join('')}</div>${p(D.months.note, 'note')}`,
     evangelism: () => `<h2>행복나눔총동원전도주일</h2>${p(D.evangelism.intro)}${table(['시기', '상반기', '하반기', '할 일', '맡는 이(안)'], D.evangelism.steps)}<h2>전도주일 체크리스트</h2>${checks(D.items.filter(x => x.step && x.date < '2027-07-01'), '상반기')}${checks(D.items.filter(x => x.step && x.date >= '2027-07-01'), '하반기')}<h2>준비주간 기도</h2>${p(D.evangelism.prayNote)}${table(['요일', '기도 제목', '준비할 일'], D.evangelism.prayer)}`,
-    // 직분은 우림과 둠밈 명단에서 이름 뒤에 적힌 것을 모읍니다
-    officers(){
-      const all = Object.entries(D.groups.list).flatMap(([k, g]) => [...g.leaders, ...g.members].map(n => [n, k]));
-      const of = t => all.filter(x => x[0].endsWith(' ' + t));
-      return `<h2>2027년 직분자</h2><h3>섬기는 분들</h3>${kv(D.staff)}<div class="seat">${['장로', '안수집사', '권사', '집사'].map(t => [t, of(t)]).filter(x => x[1].length).map(([t, a]) => `<div class="group" style="--c:#8f78dd;--s:#ece5ff"><h3>${t} ${a.length}명</h3><ul class="names">${a.map(([n, k]) => `<li>${esc(n)} <small>${esc(k)}</small></li>`).join('')}</ul></div>`).join('')}</div>${p('우림과 둠밈 명단에 적힌 직분대로 모았습니다.', 'note')}`;
-    },
+    officers: () => `<h2>2027년 직분자</h2><h3>섬기는 분들</h3>${kv(D.staff)}<h3>직분자 (가나다순)</h3><div class="posts">${(D.officers || []).map(([t, a]) => `<div class="group" style="--c:#8f78dd;--s:#ece5ff"><h3>${esc(t)} <small>${a.length}명</small></h3>${list(a, 'ul', 'names')}</div>`).join('')}</div>`,
     baptism(){
       const B = D.baptism; if(!B) return `<h2>수세현황</h2>${p('아직 넣은 자료가 없습니다.')}`;
       const K = ['세례', '유아세례', '입교', '학습'], full = s => md(s).replace(/^/, s.slice(0, 4) + '년 '), nm = x => x.split(' ')[0];
