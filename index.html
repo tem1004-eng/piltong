@@ -140,9 +140,12 @@ tbody th,.date{white-space:nowrap}
 .ck.all .stamp{display:block;transform:rotate(-14deg)}
 .ck.pop .stamp{animation:stamp .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes stamp{from{transform:rotate(12deg) scale(2.6);opacity:0}}
-.board{display:flex;flex-wrap:wrap;gap:7px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px}
-.board i{width:30px;height:30px;border-radius:50%;border:2px dashed #b9c5dd;display:grid;place-items:center;font-style:normal;font-size:1rem}
-.board i.on{border:0;background:var(--c)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,38px);justify-content:space-between;gap:7px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px}
+.board i,.board button{position:relative;width:38px;height:38px;padding:0;border-radius:50%;border:2px dashed #b9c5dd;display:grid;place-items:center;font:inherit;font-style:normal;font-size:1.2rem;line-height:1}
+.board button{border:0;background:var(--c);color:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.board svg{position:absolute;inset:-6px;width:50px;height:50px;transform:rotate(-90deg);pointer-events:none}.board circle{fill:none;stroke:var(--red);stroke-width:4;stroke-dasharray:138.3;stroke-dashoffset:138.3}
+.board .hold circle{stroke-dashoffset:0;transition:stroke-dashoffset .8s linear}
+.bsay{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:48px;margin:0 0 8px}
 
 /* 축복조: 회중석에서 본 자리 그대로 좌우로 놓습니다 */
 .seat{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -284,17 +287,59 @@ tbody th,.date{white-space:nowrap}
     const x = D.items.find(v => v.id === box.dataset.item), i = Number(e.target.dataset.i), on = e.target.checked, err = box.querySelector('.err');
     const paint = () => { box.className = ckClass(x) + (on && x.done.every(Boolean) ? ' pop' : ''); box.querySelector('output').textContent = x.done.filter(Boolean).length + '/3'; const s = box.querySelectorAll('label small')[i], u = ckDue(x, i); s.className = u[0]; s.textContent = u[1]; };
     const fail = m => { e.target.checked = !on; e.target.disabled = false; err.textContent = m; };
-    if(window.PREVIEW){ x.done[i] = on; return paint(); }
+    if(window.PREVIEW){ x.done[i] = on; paint(); return boardSay(''); }
     e.target.disabled = true; err.textContent = '';
     fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, check: {id: x.id, i, on}})})
       .then(r => r.json())
-      .then(out => { if(!out || !out.ok) return fail(out && out.error || '저장하지 못했습니다.'); x.done = out.done; e.target.disabled = false; paint(); })
+      .then(out => { if(!out || !out.ok) return fail(out && out.error || '저장하지 못했습니다.'); x.done = out.done; e.target.disabled = false; paint(); if(!bbusy) boardSay(''); })
       .catch(() => fail('저장하지 못했습니다. 잠시 후 다시 체크해 주세요.'));
   });
 
   const ICON = ['🌅','⛄','🌱','🌷','🎈','🌏','🌻','🍉','📚','🍁','🌾','🎄'];
   const gem = c => `<svg viewBox="0 0 60 52" aria-hidden="true"><path d="M14 3h32l11 16-27 30L3 19z" fill="${c}" stroke="#1f2b52" stroke-width="4" stroke-linejoin="round"/><path d="M3 19h54M14 3l7 16 9 30 9-30 7-16M21 19l9-16 9 16" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/></svg>`;
-  const board = () => { const c = ['#ffd257','#ffa9b8','#8fd0f5','#92deb7','#c3b1f7','#ffb27a'], n = D.items.filter(x => x.done.every(Boolean)).length; return `<h2>올해의 도장판</h2><p>세 가지를 모두 체크한 일정마다 스티커가 하나씩 붙습니다. 지금까지 <b>${n}개</b>, 모두 ${D.items.length}개입니다.</p><div class="board" role="img" aria-label="${D.items.length}개 가운데 ${n}개 완료">${D.items.map((x, i) => { const on = x.done.every(Boolean); return `<i title="${esc(x.title)}"${on ? ` class="on" style="--c:${c[i % 6]}"` : ''}>${on ? '★' : ''}</i>`; }).join('')}</div>`; };
+  let bsay = '', bundo = null, bbusy = false;   // 도장판 아래에 보이는 말, 되돌릴 일정, 저장하는 중
+  const board = () => { const c = ['#ffd257','#ffa9b8','#8fd0f5','#92deb7','#c3b1f7','#ffb27a'], n = D.items.filter(x => x.done.every(Boolean)).length; return `<h2>올해의 도장판</h2><p>세 가지를 모두 체크한 일정마다 도장이 하나씩 찍힙니다. 지금까지 <b>${n}개</b>, 모두 ${D.items.length}개입니다.${n ? ' 받은 도장을 꾹 누르면 취소됩니다.' : ''}</p><p class="bsay" role="status"><span>${esc(bsay)}</span>${bundo ? '<button type="button" class="btn" id="b-undo">되돌리기</button>' : ''}</p><div class="board" role="group" aria-label="${D.items.length}개 가운데 ${n}개 완료">${D.items.map((x, i) => x.done.every(Boolean) ? `<button type="button" data-stamp="${esc(x.id)}" title="${esc(x.title)}" aria-label="${esc(x.title)} 도장. 꾹 누르거나 Delete 키를 누르면 취소" style="--c:${c[i % 6]}">★<svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="22"/></svg></button>` : `<i title="${esc(x.title)}"></i>`).join('')}</div>`; };
+  const boardSay = (m, undo) => { bsay = m; bundo = undo || null; if($('board')) $('board').innerHTML = board(); };
+  // 세 가지 체크를 한꺼번에 켜거나 끕니다. 서버에는 하나씩 저장합니다
+  async function setAll(x, on){
+    for(let i = 0; i < 3; i++){
+      if(x.done[i] === on) continue;
+      if(window.PREVIEW){ x.done[i] = on; continue; }
+      const r = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, check: {id: x.id, i, on}})}), out = await r.json();
+      if(!out || !out.ok) throw new Error(out && out.error || '');
+      x.done = out.done;
+    }
+  }
+  function stampSet(x, on){
+    if(bbusy || !x) return;
+    const d = D; bbusy = true; boardSay(on ? '도장을 다시 찍는 중…' : '도장을 취소하는 중…');
+    setAll(x, on).then(() => [on ? `‘${x.title}’ 도장을 다시 찍었습니다.` : `‘${x.title}’ 도장을 취소했습니다. 체크 세 개도 풀렸습니다.`, on ? null : x],
+      () => [on ? '도장을 다 찍지 못했습니다. 다시 눌러 주세요.' : x.done.every(Boolean) ? '도장을 취소하지 못했습니다. 잠시 후 다시 꾹 눌러 주세요.' : `‘${x.title}’ 도장은 취소했지만 체크가 일부 남았습니다. 일정에서 확인해 주세요.`, on || !x.done.every(Boolean) ? x : null])
+      .then(([m, undo]) => {
+        bbusy = false; if(D !== d) return;
+        bsay = m; bundo = undo;
+        const b = $('board'); if(!b) return;
+        const top = b.getBoundingClientRect().top;   // 위쪽 목록이 늘거나 줄어도 도장판은 보던 자리에 둡니다
+        $('view').innerHTML = V.home(); window.scrollBy(0, $('board').getBoundingClientRect().top - top);
+      });
+  }
+  let hold = null;
+  const drop = () => { if(hold){ clearTimeout(hold.t); hold.b.classList.remove('hold'); hold = null; } };
+  const stampOf = b => D && D.items.find(v => v.id === b.dataset.stamp);
+  document.addEventListener('pointerdown', e => {
+    drop(); const b = e.target.closest('[data-stamp]'); if(!b || bbusy || e.button || !e.isPrimary) return;
+    b.classList.add('hold'); hold = {b, x:e.clientX, y:e.clientY, t:setTimeout(() => { drop(); stampSet(stampOf(b), false); }, 800)};
+  });
+  document.addEventListener('pointermove', e => { if(hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 12) drop(); });
+  ['pointerup', 'pointercancel', 'scroll', 'blur'].forEach(n => window.addEventListener(n, drop, true));
+  document.addEventListener('contextmenu', e => { if(e.target.closest('[data-stamp]')) e.preventDefault(); });
+  document.addEventListener('keydown', e => { const b = e.key === 'Delete' && e.target.closest('[data-stamp]'); if(b) stampSet(stampOf(b), false); });
+  document.addEventListener('click', e => {
+    if(e.target.closest('#b-undo')) return stampSet(bundo, true);
+    const b = e.target.closest('[data-stamp]'); if(!b || bbusy) return;
+    const x = stampOf(b); bsay = `${md(x.date)} ${x.title} · 취소하려면 꾹 누르세요.`; bundo = null;
+    const p = document.querySelector('.bsay'); p.innerHTML = '<span></span>'; p.firstChild.textContent = bsay;
+  });
 
   // 설교노트: 목록과 글은 서버(목사님 드라이브)에 있고, 쓰는 동안 저절로 저장합니다
   const KINDS = {sun:['☀️','주일낮설교','yellow'], wed:['🌙','수요일저녁설교','purple'], dawn:['🌅','새벽기도설교','orange'], etc:['📖','기타설교','mint']};
@@ -419,7 +464,7 @@ tbody th,.date{white-space:nowrap}
     home(){
       const t = today(), up = D.events.filter(e => (e.end || e.date) >= t).slice(0, 6), m = month(), r = D.months.rows[m - 1];
       const now = D.items.filter(active);
-      return `<h2>지금 체크할 것</h2>${now.length ? checks(now) : p('지금 체크할 것은 없습니다. 일정 2주 전이 되면 여기에 나옵니다.')}${board()}<div class="two"><div><h2>다가오는 일정</h2>${up.length ? `<ul class="events">${up.map(e => { const n = day(e.date) - day(t); return `<li><time datetime="${e.date}"><i>${Number(e.date.slice(5, 7))}월</i><b>${Number(e.date.slice(8))}</b><small>${md(e.date).slice(-2, -1)}요일</small></time><span>${esc(e.title)}${e.end ? `<br><span class="note">${md(e.end)}까지</span>` : ''}</span><span class="dday">${n > 0 ? n + '일 남음' : n === 0 ? '오늘' : '진행 중'}</span></li>`; }).join('')}</ul>` : p('2027년 일정을 모두 마쳤습니다.')}<button type="button" class="more" data-go="months">한 해 일정 모두 보기</button></div>
+      return `<h2>지금 체크할 것</h2>${now.length ? checks(now) : p('지금 체크할 것은 없습니다. 일정 2주 전이 되면 여기에 나옵니다.')}<div id="board">${board()}</div><div class="two"><div><h2>다가오는 일정</h2>${up.length ? `<ul class="events">${up.map(e => { const n = day(e.date) - day(t); return `<li><time datetime="${e.date}"><i>${Number(e.date.slice(5, 7))}월</i><b>${Number(e.date.slice(8))}</b><small>${md(e.date).slice(-2, -1)}요일</small></time><span>${esc(e.title)}${e.end ? `<br><span class="note">${md(e.end)}까지</span>` : ''}</span><span class="dday">${n > 0 ? n + '일 남음' : n === 0 ? '오늘' : '진행 중'}</span></li>`; }).join('')}</ul>` : p('2027년 일정을 모두 마쳤습니다.')}<button type="button" class="more" data-go="months">한 해 일정 모두 보기</button></div>
       <div><h2>${esc(r[0])}: ${esc(r[2])}</h2>${kv([['강조', r[1]], ['할 일', r[4]], ['둘째 주일', nthSunday(m, 2) + ' · 협동목사 찬양인도와 오후예배, 온 세대 예배'], ['셋째 주일', nthSunday(m, 3) + ' · 전도사 오후예배 인도']])}</div></div>
       <h2>한 해를 여는 말씀</h2>${p(D.intro)}${p(D.verseNote)}${table(['구분', '성구', '말씀의 초점'], D.verses)}
       <h2>섬기는 분들</h2>${kv(D.staff)}`;
@@ -469,6 +514,7 @@ tbody th,.date{white-space:nowrap}
   function show(k){
     $('hi').hidden = k !== 'home'; $('hero').classList.toggle('small', k !== 'home'); $('say').textContent = talk()[0];
     $('site').style.setProperty('--pc', `var(--${PAGES.find(x => x[0] === k)[2]})`);
+    bsay = ''; bundo = null;
     $('view').innerHTML = V[k]();
     document.querySelectorAll('nav button').forEach(a => { if(a.dataset.go === k){ a.setAttribute('aria-current', 'page'); const w = a.parentNode; w.scrollLeft = a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2; } else a.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
