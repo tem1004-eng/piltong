@@ -209,11 +209,15 @@ tbody th,.date{white-space:nowrap}
 .hrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.hrow .btn{gap:8px;box-shadow:0 3px 0 var(--ink)}.hrow .btn svg{width:26px;height:26px}
 #gcal{width:min(980px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:3px solid var(--ink);border-radius:26px;background:#fff;color:var(--ink);box-shadow:0 12px 0 rgba(31,43,82,.22);overflow:auto;overscroll-behavior:contain;outline:0}
 #gcal.out{box-sizing:border-box;width:100%;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none}
+#gcal>*{zoom:var(--z,1)}
+#gcal.max{box-sizing:border-box;width:100vw;height:100dvh;max-height:none;border-radius:0}
+#gcal.out .gc-grid button,#gcal.max .gc-grid button{min-height:max(74px,calc((100dvh / var(--z,1) - 330px) / var(--r,5)))}
+.gc-size{display:flex;margin-left:auto;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}.gc-size button{min-height:40px;padding:0 13px;border:0;border-left:1px solid var(--line);background:#fff;color:inherit;font:inherit;cursor:pointer}.gc-size button:first-child{border:0}.gc-size button:hover{background:#fffbe8}.gc-size button[aria-pressed=true]{background:var(--yellow)}.gc-size button:focus-visible{outline-offset:-4px}
 #gcal::backdrop{background:rgba(31,43,82,.55)}
 #gcal[open]{animation:gcal .35s cubic-bezier(.3,1.5,.5,1)}@keyframes gcal{from{transform:translateY(26px) scale(.94);opacity:0}}
 .gc-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:22px 18px 12px;background:var(--sky);border-bottom:3px solid var(--ink)}
 .gc-top::before{content:"";position:absolute;left:0;right:0;top:7px;height:10px;background:radial-gradient(circle,#fff 0 4px,transparent 4.6px) 50% 0/28px 10px}
-.gc-top b{min-width:7.2em;text-align:center;font-size:1.5rem;font-weight:400}.gc-top .btn{min-width:44px;padding:4px 12px}.gc-top #gc-x{margin-left:auto}
+.gc-top b{min-width:7.2em;text-align:center;font-size:1.5rem;font-weight:400}.gc-top .btn{min-width:44px;padding:4px 12px}
 .gc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;margin:14px 14px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line)}
 .gc-grid>span{padding:4px 0;background:#eef4fd;text-align:center;font-size:.95rem}
 .gc-grid button{display:flex;flex-direction:column;gap:3px;min-height:92px;padding:4px;border:0;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -226,7 +230,7 @@ tbody th,.date{white-space:nowrap}
 .gc-day li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}.gc-day li small{grid-column:2;color:var(--muted);overflow-wrap:anywhere}.gc-day p{margin:0}
 .gc-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 20px 20px}.gc-foot p{margin:0;color:var(--muted);font-size:.95rem}.gc-foot a{color:inherit;text-decoration:none}
 .gc-wait{opacity:.45}
-@media(max-width:640px){.gc-top{gap:5px;padding:20px 10px 10px}.gc-top b{min-width:0;flex:1;font-size:1.2rem}.gc-top .btn{padding:4px 8px}.gc-grid{margin:10px 8px 0}.gc-grid button{min-height:52px;padding:3px 2px;align-items:center;gap:2px}.gc-grid em{width:26px;height:6px;padding:0;border:0;border-radius:3px;background:var(--c);font-size:0;flex:none}.gc-grid small{padding:0;font-size:.7rem}}
+@media(max-width:640px){.gc-top{flex-wrap:wrap;gap:5px;padding:20px 10px 10px}.gc-size{order:9;width:100%}.gc-size button{flex:1;padding:0 4px}.gc-top b{min-width:0;flex:1;font-size:1.2rem}.gc-top .btn{padding:4px 8px}.gc-grid{margin:10px 8px 0}.gc-grid button{min-height:52px;padding:3px 2px;align-items:center;gap:2px}.gc-grid em{width:26px;height:6px;padding:0;border:0;border-radius:3px;background:var(--c);font-size:0;flex:none}.gc-grid small{padding:0;font-size:.7rem}}
 @media(pointer:coarse) and (max-width:640px),(pointer:coarse) and (max-height:500px){#gc-open{display:none}}   /* 스마트폰에서는 구글캘린더 버튼을 숨깁니다 */
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.bit{display:none}}
 @media print{.bar,.sheet{display:none}.onpaper{display:block}.onpaper div{white-space:pre-wrap;font-size:13pt;line-height:1.9;margin-top:12pt}.scene,.bit,.mascot,.top,nav{display:none}body{font-size:11pt;background:#fff}main{padding:0!important}.hero{background:#fff;color:#000;min-height:0}}
@@ -492,7 +496,8 @@ tbody th,.date{white-space:nowrap}
     const cells = Array.from({length:rows}, (_, i) => { const s = addDay(first, i), a = on(s); return `<button type="button" data-day="${s}" aria-pressed="${s === d}" aria-label="${md(s)}, 일정 ${a.length}개" class="${['sun', '', '', '', '', '', 'sat'][i % 7]}${s.slice(0, 7) !== m ? ' out' : ''}${s === t ? ' now' : ''}"><i>${Number(s.slice(8))}</i>${a.slice(0, a.length > 3 ? 2 : 3).map(e => `<em style="--c:${hex(e.color)}">${e.time && e.start === s ? esc(e.time) + ' ' : ''}${esc(e.title)}</em>`).join('')}${a.length > 3 ? `<small>+${a.length - 2}</small>` : ''}</button>`; }).join('');
     const day = on(d), when = e => e.start !== e.end ? `${md(e.start)}${e.time ? ' ' + e.time : ''} ~ ${md(e.end)}${e.until ? ' ' + e.until : ''}` : e.time ? `${e.time} ~ ${e.until}` : '하루 종일';
     const focus = at && at !== box && box.contains(at) ? at.id || at.dataset.day : '';
-    box.innerHTML = `<div class="gc-top jua"><button type="button" class="btn" id="gc-prev" aria-label="이전 달">◀</button><b aria-live="polite">${m.slice(0, 4)}년 ${Number(m.slice(5))}월</b><button type="button" class="btn" id="gc-next" aria-label="다음 달">▶</button><button type="button" class="btn" id="gc-now">오늘</button><button type="button" class="btn" id="gc-x" aria-label="달력 닫기">✕</button></div>
+    box.style.setProperty('--r', rows / 7);
+    box.innerHTML = `<div class="gc-top jua"><button type="button" class="btn" id="gc-prev" aria-label="이전 달">◀</button><b aria-live="polite">${m.slice(0, 4)}년 ${Number(m.slice(5))}월</b><button type="button" class="btn" id="gc-next" aria-label="다음 달">▶</button><button type="button" class="btn" id="gc-now">오늘</button><div class="gc-size" role="group" aria-label="달력 크기">${GC_SIZE.map((x, i) => `<button type="button" id="gc-s${i}" aria-pressed="${i === gcLv}">${x[0]}</button>`).join('')}</div><button type="button" class="btn" id="gc-x" aria-label="달력 닫기">✕</button></div>
       <div class="gc-grid${ev ? '' : ' gc-wait'}">${[...'일월화수목금토'].map((w, i) => `<span class="jua ${i ? i === 6 ? 'sat' : '' : 'sun'}">${w}</span>`).join('')}${cells}</div>
       <div class="gc-day"><h3>${md(d)}</h3>${err ? `<p class="err" role="alert">${esc(err)}</p><button type="button" class="btn" id="gc-again">다시 불러오기</button>` : !ev ? '<p>일정을 가져오는 중…</p>' : day.length ? `<ul>${day.map(e => `<li style="--c:${hex(e.color)}"><b>${esc(e.title)}</b><small>${esc(when(e))}${e.place ? ' · ' + esc(e.place) : ''}</small></li>`).join('')}</ul>` : '<p>일정이 없습니다.</p>'}</div>
       <div class="gc-foot"><p>일정을 넣거나 고치는 것은 구글 캘린더에서 합니다.</p><a class="btn jua" href="https://calendar.google.com/calendar/r/month/${m.slice(0, 4)}/${Number(m.slice(5))}/1" target="_blank" rel="noopener">구글 캘린더 열기 ↗</a></div>`;
@@ -510,7 +515,36 @@ tbody th,.date{white-space:nowrap}
       .catch(() => fail('일정을 가져오지 못했습니다. 인터넷 연결을 확인해 주세요.'));
   }
   const gcMove = n => { const [y, m] = gc.m.split('-').map(Number), k = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); if(k >= '2000-01' && k <= '2099-12') gcLoad(k); };
-  function gcClose(){ const b = gcBox, w = gcWin; gc = gcBox = gcWin = null; if(w) w.close(); else if(b){ if(b.open) b.close(); b.remove(); } }
+  // 달력 크기: 이름, 화면에서 차지하는 너비와 높이, 글자 배율. 마지막은 전체화면입니다
+  const GC_SIZE = [['보통', .7, .88, 1], ['크게', .84, .94, 1.15], ['더 크게', 1, 1, 1.3], ['전체화면', 1, 1, 1.4]];
+  let gcLv = 0, gcOld = 0;   // 지금 크기, 전체화면을 끝내면 돌아갈 크기
+  try { gcLv = gcOld = Math.min(2, Number(localStorage.getItem('gcSize')) || 0); } catch(e) {}
+  const gcFull = d => d.fullscreenElement || d.webkitFullscreenElement;
+  function gcRect(n){ const c = (gcWin || window).screen, [, a, b] = GC_SIZE[n], w = Math.round(c.availWidth * a), h = Math.round(c.availHeight * b); return n ? [w, h] : [Math.min(900, w), Math.min(860, h)]; }
+  function gcLook(){
+    gcBox.style.setProperty('--z', GC_SIZE[gcLv][3]); gcBox.classList.toggle('max', !gcWin && gcLv > 1);
+    GC_SIZE.forEach((x, i) => { const b = gcBox.querySelector('#gc-s' + i); if(b) b.setAttribute('aria-pressed', i === gcLv); });
+  }
+  async function gcSize(n){
+    const box = gcBox, w = gcWin, doc = box.ownerDocument, root = doc.documentElement;
+    if(n === 3){
+      if(gcFull(doc)) return;
+      try { await (root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen()); } catch(e) { if(w) n = 2; }   // 막히면 가장 큰 창으로 둡니다
+    } else if(gcFull(doc)) try { await (doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen()); } catch(e) {}
+    if(gcBox !== box) return;
+    gcLv = n; gcLook();
+    if(n === 3) return;
+    gcOld = n; try { localStorage.setItem('gcSize', n); } catch(e) {}
+    if(w){ const c = w.screen, [a, b] = gcRect(n), l = c.availLeft || 0, t = c.availTop || 0; w.moveTo(Math.max(l, Math.min(w.screenX, l + c.availWidth - a)), Math.max(t, Math.min(w.screenY, t + c.availHeight - b))); w.resizeTo(a, b); }
+  }
+  // Esc 로 전체화면을 끝내면 앞의 크기로 돌아갑니다. 화면 안의 상자는 전체화면 뒤로 숨지 않게 다시 올립니다
+  function gcScreen(){
+    if(!gcBox) return;
+    if(!gcFull(gcBox.ownerDocument) && gcLv === 3){ gcLv = gcOld; gcLook(); }
+    if(!gcWin && gcBox.open){ gcBox.close(); gcBox.showModal(); }
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, gcScreen));
+  function gcClose(){ const b = gcBox, w = gcWin; gc = gcBox = gcWin = null; if(gcLv === 3) gcLv = gcOld; if(!w && b && gcFull(document)) (document.exitFullscreen || document.webkitExitFullscreen).call(document); if(w) w.close(); else if(b){ if(b.open) b.close(); b.remove(); } }
   function gcClick(e){
     if(!gc) return;
     if(e.target === gcBox && !gcWin){ const r = gcBox.getBoundingClientRect(); if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) gcClose(); return; }   // 상자 바깥을 누르면 닫습니다
@@ -521,6 +555,7 @@ tbody th,.date{white-space:nowrap}
     else if(b.id === 'gc-next') gcMove(1);
     else if(b.id === 'gc-now') gcLoad(today().slice(0, 7));
     else if(b.id === 'gc-again') gcLoad(gc.m, gc.d, true);
+    else if(/^gc-s\d$/.test(b.id)) gcSize(Number(b.id.slice(4)));
   }
   function gcStart(w){
     const doc = w ? w.document : document; gcWin = w; gc = {got:{}};
@@ -528,21 +563,19 @@ tbody th,.date{white-space:nowrap}
     if(w){
       doc.documentElement.lang = 'ko'; doc.title = '구글 캘린더'; gcBox.className = 'out';
       document.querySelectorAll('link[rel="stylesheet"],style').forEach(n => doc.head.append(doc.importNode(n, true)));
-      doc.body.append(gcBox); w.addEventListener('pagehide', () => { if(gcWin === w) gc = gcBox = gcWin = null; });
-    } else { $('site').append(gcBox); gcBox.addEventListener('close', () => { if(gcBox) gcClose(); }); gcBox.showModal(); }
-    gcLoad(today().slice(0, 7));
+      doc.body.append(gcBox); ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => doc.addEventListener(n, gcScreen)); w.addEventListener('pagehide', () => { if(gcWin === w) gcClose(); });
+    } else { $('site').append(gcBox); gcBox.addEventListener('close', e => { if(gcBox === e.target && !gcBox.open) gcClose(); }); gcBox.showModal(); }
+    gcLook(); gcLoad(today().slice(0, 7));
   }
   // 컴퓨터에서는 크롬 밖으로 옮길 수 있는 창으로, 태블릿에서는 화면 안의 상자로 엽니다
-  async function gcOpen(){
+  function gcOpen(){
     if(gcWin && !gcWin.closed) return gcWin.focus();
     gcClose();
     if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return gcStart(null);
-    const width = Math.min(900, Math.round(screen.availWidth * .7)), height = Math.min(860, Math.round(screen.availHeight * .8)), d = D;
-    let w = null;
-    try { w = window.documentPictureInPicture ? await documentPictureInPicture.requestWindow({width, height}) : window.open('', 'gcal', `popup,width=${width},height=${height}`); } catch(e) {}
-    if(D !== d){ if(w) w.close(); return; }
-    if(w && !window.documentPictureInPicture){ w.document.head.innerHTML = ''; w.document.body.innerHTML = ''; }
-    gcStart(w);
+    const [width, height] = gcRect(gcLv), l = screen.availLeft || 0, t = screen.availTop || 0;
+    let w = null; try { w = window.open('', 'gcal', `popup,width=${width},height=${height},left=${Math.round(l + (screen.availWidth - width) / 2)},top=${Math.round(t + (screen.availHeight - height) / 2)}`); } catch(e) {}
+    if(w){ w.document.head.innerHTML = ''; w.document.body.innerHTML = ''; w.focus(); }
+    gcStart(w);   // 창이 막혀 있으면 화면 안의 상자로 엽니다
   }
   document.addEventListener('click', e => { if(D && e.target.closest('#gc-open')) gcOpen(); });
   window.addEventListener('pagehide', () => { if(gcWin) gcClose(); });
