@@ -242,7 +242,7 @@ tbody th,.date{white-space:nowrap}
 .rites p{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:10px;align-items:start;margin:0;max-width:none}.rites p+p{margin-top:6px}.rites p b{padding:0 8px;border-radius:999px;background:var(--k);text-align:center;font-size:.95rem}.rites small{color:var(--muted)}
 .names.card{margin:0;padding:14px 20px;columns:4;border:2px solid var(--line);border-radius:18px;background:#fff}.names button{padding:4px 8px;margin:-1px -8px;min-height:32px;border:0;border-radius:10px;background:linear-gradient(var(--yellow),var(--yellow)) no-repeat 0/0 100%;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.names button:hover{background-color:#fff3c4}.names button.hold{background-size:100% 100%;transition:background-size .6s linear}.names button.came{animation:came 3s ease-out}@keyframes came{0%,60%{background-color:var(--yellow)}}
 #ppl{display:grid;gap:inherit}.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.boxes .group{background:linear-gradient(var(--s),#fff 90px);min-height:120px}.boxes h3{font-size:1.45rem}.boxes h3 small{color:var(--muted);font-size:1rem}.boxes .note{margin:0}
-#mv{width:min(420px,calc(100vw - 32px));padding:22px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 10px 0 rgba(31,43,82,.22);text-align:center}#mv::backdrop{background:rgba(31,43,82,.55)}#mv h3{margin:0;font-size:1.6rem}#mv p{margin:4px 0 14px}#mv div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mv .btn{gap:8px;font-size:1.1rem}#mv .home{grid-column:1/-1;background:#fff3c4}#mv .more{margin-top:10px}
+#mv{width:min(420px,calc(100vw - 32px));padding:22px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 10px 0 rgba(31,43,82,.22);text-align:center}#mv::backdrop{background:rgba(31,43,82,.55)}#mv h3{margin:0;font-size:1.6rem}#mv p{margin:4px 0 14px}#mv div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mv .btn{gap:8px;font-size:1.1rem}#mv .home{grid-column:1/-1;background:#fff3c4}#mv .more{margin-top:10px}#mv .edit{grid-column:1/-1}#mv form{display:grid;gap:12px;text-align:left}#mv label{display:grid;gap:4px;font-weight:700}#mv input{width:100%;min-width:0;min-height:48px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:400;font-size:1.1rem}#mv .row{gap:6px}#mv .row .btn{font-size:1rem;padding:4px 10px;min-height:40px}.roster{display:grid;gap:inherit}.roster h3{margin:0}.roster h3 small{color:var(--muted);font-size:1rem}
 #mv-say{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;border:3px solid var(--ink);border-radius:20px;background:#fffdf2;box-shadow:0 6px 0 rgba(31,43,82,.2)}#mv-say .btn{flex:none}
 @media(max-width:760px){.posts{grid-template-columns:1fr}.posts .names{columns:2}.tally{grid-template-columns:1fr 1fr}.rites li{grid-template-columns:1fr}.names.card{columns:2}.boxes{grid-template-columns:1fr}.names button{min-height:40px}}
 @media(max-width:480px){.subs{flex-wrap:nowrap;gap:6px}.subs .btn{flex:1 1 auto;padding:6px 4px;font-size:1rem;white-space:nowrap}}
@@ -370,47 +370,80 @@ tbody th,.date{white-space:nowrap}
         $('view').innerHTML = V.home(); window.scrollBy(0, $('board').getBoundingClientRect().top - top);
       });
   }
-  // 수세현황: 이름을 꾹 누르면 이사, 직장, 학교 같은 박스로 옮깁니다. 저장은 서버가 합니다
+  // 수세현황: 이름을 꾹 누르면 이사, 직장, 학교 같은 박스로 옮기거나 이름을 고칩니다. 전체명단의 이름은 옮기지 않고 박스에 하나 더 넣습니다. 저장은 서버가 합니다
   const HOME = '세례교인', BOX = {이사:['🚚','#3b8fd0','#e3f2ff'], 타교회로:['⛪','#c2664a','#fdebe3'], 직장:['💼','#2f9a68','#e2f7ec'], 학교:['🎒','#e0962a','#fff1d2'], 출교:['🚪','#8a90a6','#eef0f5'], 사역:['📖','#8f78dd','#ece5ff'], 소천:['🕊️','#6c86b5','#e9effa'], 초신자:['🌱','#e0728a','#ffe8ed']};
   let mvBusy = false, mvWait = null;
   const boxes = () => [[HOME, D.baptism.before], ...D.baptism.others];
-  const placeOf = who => (D.moves || {})[who] || who.split('/')[0];
-  const inBox = k => boxes().flatMap(([from, a]) => a.map(n => from + '/' + n)).filter(w => placeOf(w) === k);
-  const whoList = (a, cls) => `<ul class="names ${cls}">${a.map(w => `<li><button type="button" data-who="${esc(w)}" aria-haspopup="dialog" title="꾹 누르면 옮길 수 있습니다">${esc(w.slice(w.indexOf('/') + 1))}</button></li>`).join('')}</ul>`;
-  const people = () => { const a = inBox(HOME); return `<h2>세례교인 명단 ${a.length}명</h2>${p('이름을 꾹 누르면 아래 박스로 옮길 수 있습니다. 박스 안의 이름도 꾹 누르면 다시 옮기거나 명단으로 되돌릴 수 있습니다.')}${whoList(a, 'card')}${p('파일에 ‘2014년 11월 12일 이전 세례교인’으로 적힌 명단에서 시작했습니다. 그 뒤에 세례받은 분도 몇 분 들어 있습니다.', 'note')}
-      <div class="boxes">${D.baptism.others.map(([k]) => { const b = BOX[k] || ['📁', '#8f78dd', '#ece5ff'], x = inBox(k); return `<div class="group" data-box="${esc(k)}" style="--c:${b[1]};--s:${b[2]}"><h3><span aria-hidden="true">${b[0]}</span>${esc(k)} <small>${x.length}명</small></h3>${x.length ? whoList(x, '') : '<p class="note">아직 없습니다.</p>'}</div>`; }).join('')}</div>`; };
+  const copyOf = who => (D.adds || {})[who], isRoster = who => !copyOf(who) && !boxes().some(b => b[0] === who.split('/')[0]);
+  const whoIs = who => (copyOf(who) || [])[1] || (D.names || {})[who] || who.slice(who.indexOf('/') + 1);
+  const placeOf = who => (copyOf(who) || [])[0] || (D.moves || {})[who] || who.split('/')[0];
+  const inBox = k => boxes().flatMap(([from, a]) => a.map(n => from + '/' + n)).concat(Object.keys(D.adds || {})).filter(w => placeOf(w) === k);
+  const whoList = (a, cls, tip = '꾹 누르면 옮기거나 고칠 수 있습니다') => `<ul class="names ${cls}">${a.map(w => `<li><button type="button" data-who="${esc(w)}" aria-haspopup="dialog" title="${tip}">${esc(whoIs(w))}</button></li>`).join('')}</ul>`;
+  const rosterHtml = () => {
+    const at = (k, a) => a.map(n => k + '/' + n), G = D.groups, tip = '누르면 박스에 넣거나 고칠 수 있습니다';
+    const L = Object.entries(G.list).map(([k, g]) => [k, at(k, [...g.leaders, ...g.members])]), N = Object.entries(G.next).map(([k, a]) => [k, at(k, a)]);
+    return `<section class="roster"><h2>전체명단 ${[...L, ...N].reduce((n, x) => n + x[1].length, 0)}명</h2>${p('우림과 둠밈의 명단입니다. 이름을 누르고 박스를 고르면 그 박스에 이름이 하나 더 생깁니다. 전체명단의 이름은 그대로 남습니다.')}
+      ${L.map(([k, a]) => `<h3>${esc(k)}조 <small>${a.length}명</small></h3>${whoList(a, 'card', tip)}`).join('')}<div class="next">${N.map(([k, a]) => `<div><h3>${esc(k)} <small>${a.length}명</small></h3>${whoList(a, '', tip)}</div>`).join('')}</div></section>`;
+  };
+  const people = () => { const a = inBox(HOME); return `<h2>세례교인 명단 ${a.length}명</h2>${p('이름을 꾹 누르면 아래 박스로 옮기거나 이름과 직분을 고칠 수 있습니다. 박스 안의 이름도 꾹 누르면 됩니다.')}${whoList(a, 'card')}${p('파일에 ‘2014년 11월 12일 이전 세례교인’으로 적힌 명단에서 시작했습니다. 그 뒤에 세례받은 분도 몇 분 들어 있습니다.', 'note')}
+      <div class="boxes">${D.baptism.others.map(([k]) => { const b = BOX[k] || ['📁', '#8f78dd', '#ece5ff'], x = inBox(k); return `<div class="group" data-box="${esc(k)}" style="--c:${b[1]};--s:${b[2]}"><h3><span aria-hidden="true">${b[0]}</span>${esc(k)} <small>${x.length}명</small></h3>${x.length ? whoList(x, '') : '<p class="note">아직 없습니다.</p>'}</div>`; }).join('')}</div>${rosterHtml()}`; };
   function mvSay(m, undo){
     const old = $('mv-say'); if(old) old.remove(); clearTimeout(mvWait); if(!m || !$('ppl')) return;
     const d = document.createElement('div'); d.id = 'mv-say'; d.setAttribute('role', 'status'); d.innerHTML = `<span>${esc(m)}</span>${undo ? '<button type="button" class="btn">되돌리기</button>' : ''}`;
     if(undo) d.querySelector('button').addEventListener('click', undo);
     $('view').append(d); mvWait = setTimeout(() => d.remove(), 12000);
   }
-  function moveTo(who, to, back){
-    if(mvBusy || !D) return;
-    const d = D, was = placeOf(who), name = who.slice(who.indexOf('/') + 1), nameOf = k => k === HOME ? '세례교인 명단으로' : `‘${k}’ 박스로`;
-    const done = moves => {
-      mvBusy = false; if(D !== d) return; D.moves = moves; if(!$('ppl')) return;
-      $('ppl').innerHTML = people();
-      const b = document.querySelector(`#ppl [data-who="${CSS.escape(who)}"]`); if(b) b.classList.add('came');
-      mvSay(back ? `${name} 님을 ${nameOf(to)} 되돌렸습니다.` : `${name} 님을 ${nameOf(to)} 옮겼습니다.`, back ? null : () => moveTo(who, was, true));
-    };
-    if(window.PREVIEW){ const m = {...D.moves}; if(to === who.split('/')[0]) delete m[who]; else m[who] = to; return done(m); }
-    mvBusy = true; mvSay('옮기는 중…');
-    fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, move: {who, to}})})
-      .then(r => r.json()).then(out => { if(!out || !out.ok || !out.moves) throw new Error(out && out.error || ''); done(out.moves); })
-      .catch(e => { mvBusy = false; if(D === d) mvSay(/[가-힣]/.test(e.message) ? e.message : '옮기지 못했습니다. 잠시 후 다시 해 주세요.'); });
+  const toWhere = k => k === HOME ? '세례교인 명단' : `‘${k}’ 박스`;
+  function mvLocal(o){   // 미리보기에서만: 서버 대신 이 화면 안에서만 바꿉니다
+    const S = {moves:{...D.moves}, names:{...D.names}, adds:{...D.adds}}, c = S.adds[o.who];
+    if(o.add){ if(inBox(o.to).some(w => whoIs(w) === o.add)) return {error:`${o.add} 님은 그곳에 이미 있습니다.`}; S.added = '+' + (Object.keys(S.adds).reduce((a, k) => Math.max(a, Number(k)), 0) + 1); S.adds[S.added] = [o.to, o.add]; }
+    else if(o.name){ if(c) S.adds[o.who] = [c[0], o.name]; else S.names[o.who] = o.name; }
+    else if(o.drop) delete S.adds[o.who];
+    else if(c) S.adds[o.who] = [o.to, c[1]]; else S.moves[o.who] = o.to;
+    return {ok:true, ...S};
   }
-  function moveAsk(b){
+  function mvDo(op, text, undo){
     if(mvBusy || !D) return;
-    const who = b.dataset.who, at = placeOf(who), g = document.createElement('dialog');
+    const d = D, fail = m => { mvBusy = false; if(D === d) mvSay(/[가-힣]/.test(m) ? m : '저장하지 못했습니다. 잠시 후 다시 해 주세요.'); };
+    const done = out => {
+      if(!out || !out.ok || !out.moves) return fail(out && out.error || '');
+      mvBusy = false; if(D !== d) return; D.moves = out.moves; D.names = out.names; D.adds = out.adds; if(!$('ppl')) return;
+      const keep = () => op.add || isRoster(op.who || '') ? document.querySelector('.roster').getBoundingClientRect().top : 0, y = keep();
+      $('ppl').innerHTML = people(); window.scrollBy(0, keep() - y);   // 위의 박스가 길어져도 보던 전체명단이 밀려나지 않게
+      const b = document.querySelector(`#ppl [data-who="${CSS.escape(out.added || op.who)}"]`); if(b) b.classList.add('came');
+      mvSay(text, undo && (() => undo(out)));
+    };
+    if(window.PREVIEW) return done(mvLocal(op));
+    mvBusy = true; mvSay('저장하는 중…');
+    fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, move: op})}).then(r => r.json()).then(done).catch(e => fail(e.message));
+  }
+  const moveTo = (who, to, back) => { const was = placeOf(who); mvDo({who, to}, `${whoIs(who)} 님을 ${toWhere(to)}${to === HOME ? '으' : ''}로 ${back ? '되돌렸' : '옮겼'}습니다.`, back ? null : () => moveTo(who, was, true)); };
+  const nameTo = (who, name, back) => { const was = whoIs(who); if(name !== was) mvDo({who, name}, `${back ? '되돌렸' : '고쳤'}습니다: ${was} → ${name}`, back ? null : () => nameTo(who, was, true)); };
+  const addTo = (name, to, back) => mvDo({add: name, to}, back ? `${name} 님을 ${toWhere(to)}에 다시 넣었습니다.` : `${name} 님을 ${toWhere(to)}에 하나 더 넣었습니다.`, back ? null : out => takeOut(out.added, true));
+  const takeOut = (who, back) => { const name = whoIs(who), at = placeOf(who); mvDo({who, drop: true}, `${name} 님을 ${toWhere(at)}에서 뺐습니다.`, back ? null : () => addTo(name, at, true)); };
+  function moveAsk(b){
+    if(mvBusy || !D || $('mv')) return;
+    const who = b.dataset.who, ros = isRoster(who), at = ros ? '' : placeOf(who), full = whoIs(who), g = document.createElement('dialog');
     g.id = 'mv'; g.setAttribute('aria-labelledby', 'mv-t');
-    g.innerHTML = `<h3 id="mv-t">${esc(who.slice(who.indexOf('/') + 1))}</h3><p>어디로 옮길까요?</p><div>${boxes().filter(x => x[0] !== at).map(([k]) => `<button type="button" class="btn jua${k === HOME ? ' home' : ''}" data-to="${esc(k)}">${k === HOME ? '↩ 세례교인 명단으로' : `<span aria-hidden="true">${(BOX[k] || ['📁'])[0]}</span> ${esc(k)}`}</button>`).join('')}</div><button type="button" class="more" data-to="">그대로 두기</button>`;
+    g.innerHTML = `<h3 id="mv-t">${esc(full)}</h3><p>${ros ? '어디에 하나 더 넣을까요?' : '어디로 옮길까요?'}</p><div>${boxes().filter(x => x[0] !== at).map(([k]) => `<button type="button" class="btn jua${k === HOME ? ' home' : ''}" data-to="${esc(k)}">${k === HOME ? (ros ? '✝ 세례교인 명단에' : '↩ 세례교인 명단으로') : `<span aria-hidden="true">${(BOX[k] || ['📁'])[0]}</span> ${esc(k)}`}</button>`).join('')}<button type="button" class="btn jua edit" data-edit>✏️ 이름·직분 고치기</button>${copyOf(who) ? '<button type="button" class="btn jua edit" data-drop>➖ 여기에서 빼기</button>' : ''}</div><button type="button" class="more" data-to="">그대로 두기</button>`;
     let fresh = false; g.addEventListener('pointerdown', () => { fresh = true; });   // 꾹 누른 손을 떼는 것이 버튼을 누른 것으로 되지 않게, 새로 누른 것만 받습니다
-    g.addEventListener('click', e => { const t = e.target.closest('[data-to]'); if(!t || (!fresh && e.detail)) return; g.close(); if(t.dataset.to) moveTo(who, t.dataset.to); });
+    g.addEventListener('click', e => {
+      const t = e.target.closest('button'); if(!t || (!fresh && e.detail)) return;
+      if(t.dataset.edit !== undefined) return edit();
+      if(t.dataset.job){ const i = $('mv-j'); i.value = [t.dataset.job, (i.value.match(/\(.*\)/) || [''])[0]].join(' ').trim(); return; }
+      if(t.type === 'submit') return;
+      g.close(); if(t.dataset.drop !== undefined) takeOut(who); else if(t.dataset.to) ros ? addTo(full, t.dataset.to) : moveTo(who, t.dataset.to);
+    });
+    const edit = () => {
+      const i = full.indexOf(' ');
+      g.innerHTML = `<h3 id="mv-t">이름·직분 고치기</h3><p class="note">${ros ? '‘우림과 둠밈’ 페이지의 이름도 함께 바뀝니다.' : '여기 적힌 이름만 바뀝니다.'}</p><form><label>이름<input id="mv-n" maxlength="20" autocomplete="off" required value="${esc(i < 0 ? full : full.slice(0, i))}"></label><label>직분<input id="mv-j" maxlength="19" autocomplete="off" value="${esc(i < 0 ? '' : full.slice(i + 1))}"></label><span class="row">${['목사', '전도사', '장로', '권사', '집사', '성도', '형제', '자매', '학생'].map(j => `<button type="button" class="btn" data-job="${j}">${j}</button>`).join('')}</span><button type="submit" class="btn jua go">저장</button></form><button type="button" class="more" data-to="">그대로 두기</button>`;
+      g.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const v = ($('mv-n').value.trim() + ' ' + $('mv-j').value).replace(/\s+/g, ' ').trim(); if(!$('mv-n').value.trim()) return $('mv-n').focus(); g.close(); nameTo(who, v); });
+      $('mv-n').focus();
+    };
     g.addEventListener('close', () => g.remove());
     $('view').append(g); g.showModal();
   }
-  document.addEventListener('click', e => { const b = !e.detail && e.target.closest('[data-who]'); if(b) moveAsk(b); });   // 글쇠(Enter)로 누른 때
+  document.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if(b && (!e.detail || b.closest('.roster'))) moveAsk(b); });   // 전체명단은 그냥 눌러도, 나머지는 글쇠(Enter)로 누른 때
   let hold = null;
   const drop = () => { if(hold){ clearTimeout(hold.t); hold.b.classList.remove('hold'); hold = null; } };
   const stampOf = b => D && D.items.find(v => v.id === b.dataset.stamp);
@@ -697,10 +730,10 @@ tbody th,.date{white-space:nowrap}
       <h2>유아세례자</h2>${p('위 집례 기록과 따로, 날짜 없이 이름만 적혀 있는 분들입니다.')}${list(B.infant, 'ul', 'names card')}`;
     },
     groups(){
-      const c = {우림:['#3b8fd0','#d9efff'], 둠밈:['#e0962a','#ffefc9']};
+      const c = {우림:['#3b8fd0','#d9efff'], 둠밈:['#e0962a','#ffefc9']}, now = (k, a) => a.map(n => whoIs(k + '/' + n));
       return `<h2>우림과 둠밈</h2>${D.groups.intro.map(x => p(x)).join('')}${list(D.groups.aims)}
-      <div class="seat"><div class="front jua">✝ 강단 (회중석에서 볼 때)</div>${Object.entries(D.groups.list).map(([k, g]) => `<div class="group" style="--c:${c[k][0]};--s:${c[k][1]}"><h3>${gem(c[k][0])}${esc(k)}조</h3><p class="note">${esc(g.seat)} 자리 · 조장 ${g.leaders.length}명, 조원 ${g.members.length}명</p><p class="leaders">조장: ${esc(g.leaders.join(', '))}</p>${list(g.members, 'ul', 'names')}</div>`).join('')}</div>
-      <h2>다음 세대</h2><div class="next">${Object.entries(D.groups.next).map(([k, a]) => `<div><h3>${esc(k)} ${a.length}명</h3>${list(a, 'ul', 'names')}</div>`).join('')}</div>`;
+      <div class="seat"><div class="front jua">✝ 강단 (회중석에서 볼 때)</div>${Object.entries(D.groups.list).map(([k, g]) => `<div class="group" style="--c:${c[k][0]};--s:${c[k][1]}"><h3>${gem(c[k][0])}${esc(k)}조</h3><p class="note">${esc(g.seat)} 자리 · 조장 ${g.leaders.length}명, 조원 ${g.members.length}명</p><p class="leaders">조장: ${esc(now(k, g.leaders).join(', '))}</p>${list(now(k, g.members), 'ul', 'names')}</div>`).join('')}</div>
+      <h2>다음 세대</h2><div class="next">${Object.entries(D.groups.next).map(([k, a]) => `<div><h3>${esc(k)} ${a.length}명</h3>${list(now(k, a), 'ul', 'names')}</div>`).join('')}</div>`;
     },
     ministry: () => `<h2>사역과 담당</h2>${p(D.ministry.intro)}${table(['사역', '핵심 내용', '집중 시기', '담당'], D.ministry.rows)}`,
     review: () => `<h2>분기별 점검</h2>${p(D.review.intro)}${list(D.review.items, 'ol')}<h2>확정한 사항</h2>${p(D.decided.intro)}${kv(D.decided.items.map(x => { const i = x.indexOf(': '); return [x.slice(0, i).replace(/ (확정|확인)$/, ''), x.slice(i + 2)]; }))}`
