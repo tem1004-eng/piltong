@@ -194,6 +194,7 @@ tbody th,.date{white-space:nowrap}
 .savebar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:#fff;border-top:3px solid var(--ink);padding:10px 16px}
 .savebar output{flex:1 1 150px;color:var(--muted);font-weight:700;font-size:.95rem}.savebar output.bad{color:var(--red)}
 .onpaper{display:none}
+.fin{display:block;width:100%;height:420px;border:0}
 @media(min-width:900px){.checks{grid-template-columns:1fr 1fr;align-items:start}.checks h3{grid-column:1/-1}}
 @media(max-width:760px){
  body{font-size:17px}h2{font-size:1.65rem}
@@ -304,7 +305,7 @@ tbody th,.date{white-space:nowrap}
   $('ppw').addEventListener('input', enter);
   $('gate-form').addEventListener('submit', e => { e.preventDefault(); enter(); });
 
-  const PAGES = [['home','처음','yellow'],['focus','목회 중점','pink'],['months','월별 일정','sky'],['evangelism','전도주일','orange'],['officers','교회조직','purple'],['ministry','사역과 담당','mint'],['review','점검과 확정','yellow'],['notes','설교노트','coral']];
+  const PAGES = [['home','처음','yellow'],['focus','목회 중점','pink'],['months','월별 일정','sky'],['evangelism','전도주일','orange'],['officers','교회조직','purple'],['ministry','사역과 담당','mint'],['review','점검과 확정','yellow'],['notes','설교노트','coral'],['money','재정노트','mint']];
   const SUBS = [['officers','2027년 직분자'],['groups','우림과 둠밈'],['baptism','수세현황']];   // 교회조직 안의 세 페이지
   const subs = k => `<div class="subs" role="group" aria-label="교회조직 페이지">${SUBS.map(x => `<button type="button" class="btn jua" data-go="${x[0]}"${x[0] === k ? ' aria-current="page"' : ''}>${x[1]}</button>`).join('')}</div>`;
   const p = (t, c) => `<p class="${c || 'lead'}">${esc(t)}</p>`;
@@ -735,6 +736,7 @@ tbody th,.date{white-space:nowrap}
 
   const V = {
     notes: () => '',
+    money: () => '<h2>재정노트</h2><iframe class="fin" id="fin" src="finance.html" title="재정노트"></iframe>',
     home(){
       const t = today(), up = D.events.filter(e => (e.end || e.date) >= t).slice(0, 6), m = month(), r = D.months.rows[m - 1];
       const now = D.items.filter(active);
@@ -806,7 +808,12 @@ tbody th,.date{white-space:nowrap}
     $('view').innerHTML = (sub ? subs(k) : '') + V[k]();
     document.querySelectorAll('nav button').forEach(a => { if(a.dataset.go === top){ a.setAttribute('aria-current', 'page'); const w = a.parentNode; w.scrollLeft = a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2; } else a.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
-    cur = null; turnNo++; if(k === 'notes') books();
+    cur = null; turnNo++; if(k === 'notes') books(); if(k === 'money') money();
+  }
+  // 재정노트: finance.html 을 끼워 넣고, 내용 길이에 맞춰 높이를 늘립니다
+  function money(){
+    const f = $('fin');
+    f.addEventListener('load', () => { const b = f.contentDocument.body; new f.contentWindow.ResizeObserver(() => { f.style.height = Math.ceil(b.offsetHeight) + 'px'; }).observe(b); });
   }
   // 첫 화면에서 제목을 누르면 그 페이지의 같은 일정으로 갑니다
   function see(id){
