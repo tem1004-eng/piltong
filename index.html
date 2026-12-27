@@ -242,9 +242,10 @@ tbody th,.date{white-space:nowrap}
 .rites p{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:10px;align-items:start;margin:0;max-width:none}.rites p+p{margin-top:6px}.rites p b{padding:0 8px;border-radius:999px;background:var(--k);text-align:center;font-size:.95rem}.rites small{color:var(--muted)}
 .names.card{margin:0;padding:14px 20px;columns:4;border:2px solid var(--line);border-radius:18px;background:#fff}.names button{padding:4px 8px;margin:-1px -8px;min-height:32px;border:0;border-radius:10px;background:linear-gradient(var(--yellow),var(--yellow)) no-repeat 0/0 100%;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.names button:hover{background-color:#fff3c4}.names button.hold{background-size:100% 100%;transition:background-size .6s linear}.names button.came{animation:came 3s ease-out}@keyframes came{0%,60%{background-color:var(--yellow)}}
 #ppl{display:grid;gap:inherit}.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.boxes .group{background:linear-gradient(var(--s),#fff 90px);min-height:120px}.boxes h3{font-size:1.45rem}.boxes h3 small{color:var(--muted);font-size:1rem}.boxes .note{margin:0}
-#mv{width:min(420px,calc(100vw - 32px));padding:22px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 10px 0 rgba(31,43,82,.22);text-align:center}#mv::backdrop{background:rgba(31,43,82,.55)}#mv h3{margin:0;font-size:1.6rem}#mv p{margin:4px 0 14px}#mv div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mv .btn{gap:8px;font-size:1.1rem}#mv .home{grid-column:1/-1;background:#fff3c4}#mv .more{margin-top:10px}#mv .edit{grid-column:1/-1}#mv form{display:grid;gap:12px;text-align:left}#mv label{display:grid;gap:4px;font-weight:700}#mv input{width:100%;min-width:0;min-height:48px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:400;font-size:1.1rem}#mv .row{gap:6px}#mv .row .btn{font-size:1rem;padding:4px 10px;min-height:40px}.roster{display:grid;gap:inherit}.roster h3{margin:0}.roster h3 small{color:var(--muted);font-size:1rem}
+#mv{width:min(420px,calc(100vw - 32px));padding:22px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 10px 0 rgba(31,43,82,.22);text-align:center}#mv::backdrop{background:rgba(31,43,82,.55)}#mv h3{margin:0;font-size:1.6rem}#mv p{margin:4px 0 14px}#mv div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#mv .btn{gap:8px;font-size:1.1rem}#mv .home{grid-column:1/-1;background:#fff3c4}#mv .more{margin-top:10px}#mv .edit{grid-column:1/-1}#mv form{display:grid;gap:12px;text-align:left}#mv label{display:grid;gap:4px;font-weight:700}#mv input{width:100%;min-width:0;min-height:48px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:400;font-size:1.1rem}#mv .row{gap:6px}#mv .row .btn{font-size:1rem;padding:4px 10px;min-height:40px}.roster{display:grid;gap:inherit}.roster h3{margin:0}.roster h3 small{color:var(--muted);font-size:1rem}
+.dot{display:inline-block;flex:none;width:.85em;height:.85em;margin-right:7px;border:1.5px solid rgba(31,43,82,.45);border-radius:50%;vertical-align:-.06em}.dot.red{background:#ff1626}.dot.yellow{background:#ffd600}.dot.green{background:#14b84a}.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:700}#mv .faith{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}#mv .faith .btn{flex-direction:column;gap:4px;padding:8px 4px;border-radius:18px;font-size:1.05rem}#mv .faith .dot{width:24px;height:24px;margin:0}#mv .faith [aria-pressed=true]{background:#fff3c4;box-shadow:inset 0 0 0 2px var(--ink)}
 #mv-say{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;border:3px solid var(--ink);border-radius:20px;background:#fffdf2;box-shadow:0 6px 0 rgba(31,43,82,.2)}#mv-say .btn{flex:none}
-@media(max-width:760px){.posts{grid-template-columns:1fr}.posts .names{columns:2}.tally{grid-template-columns:1fr 1fr}.rites li{grid-template-columns:1fr}.names.card{columns:2}.boxes{grid-template-columns:1fr}.names button{min-height:40px}}
+@media(max-width:760px){.posts{grid-template-columns:1fr}.posts .names{columns:2}.tally{grid-template-columns:1fr 1fr}.rites li{grid-template-columns:1fr}.names.card{columns:2}.boxes{grid-template-columns:1fr}.names button{min-height:40px}.roster .names.card{padding:12px;column-gap:6px}.roster .names button{padding:4px 6px;margin:-1px 0;white-space:nowrap}.roster .dot{margin-right:5px}#mv{padding:16px 14px}#mv .btn{padding:6px 8px}#mv p{margin:2px 0 8px}#mv .faith .btn{padding:8px 0;font-size:1rem}}
 @media(max-width:480px){.subs{flex-wrap:nowrap;gap:6px}.subs .btn{flex:1 1 auto;padding:6px 4px;font-size:1rem;white-space:nowrap}}
 @media(max-width:640px){.gc-top{flex-wrap:wrap;gap:5px;padding:20px 10px 10px}.gc-size{order:9;width:100%}.gc-size button{flex:1;padding:0 4px}.gc-top b{min-width:0;flex:1;font-size:1.2rem}.gc-top .btn{padding:4px 8px}.gc-grid{margin:10px 8px 0}.gc-grid button{min-height:52px;padding:3px 2px;align-items:center;gap:2px}.gc-grid em{width:26px;height:6px;padding:0;border:0;border-radius:3px;background:var(--c);font-size:0;flex:none}.gc-grid small{padding:0;font-size:.7rem}}
 @media(pointer:coarse) and (max-width:640px),(pointer:coarse) and (max-height:500px){#gc-open{display:none}}   /* 스마트폰에서는 구글캘린더 버튼을 숨깁니다 */
@@ -375,17 +376,44 @@ tbody th,.date{white-space:nowrap}
   let mvBusy = false, mvWait = null;
   const boxes = () => [[HOME, D.baptism.before], ...D.baptism.others];
   const copyOf = who => (D.adds || {})[who], isRoster = who => !copyOf(who) && !boxes().some(b => b[0] === who.split('/')[0]);
-  const whoIs = who => (copyOf(who) || [])[1] || (D.names || {})[who] || who.slice(who.indexOf('/') + 1);
+  // 전체명단의 신급: 기록에서 저절로 정하고, 직접 바꾼 것만 고친 이름 끝에 색 동그라미를 붙여 저장합니다 (서버는 이름으로만 압니다)
+  const FAITH = {'🔴':['세례교인', 'red'], '🟡':['학습교인', 'yellow'], '🟢':['미확인', 'green']}, MARK = /\s*([🔴🟡🟢])$/u;
+  const whoIs = who => (copyOf(who) || [])[1] || ((D.names || {})[who] || '').replace(MARK, '') || who.slice(who.indexOf('/') + 1);
+  const markOf = who => (((D.names || {})[who] || '').match(MARK) || [])[1];
+  const roster = () => { const G = D.groups; return [...Object.entries(G.list).map(([k, g]) => [k, [...g.leaders, ...g.members]]), ...Object.entries(G.next)].flatMap(([k, a]) => a.map(n => k + '/' + n)); };
+  const bare = n => n.split(' ')[0];
+  // 직분은 바뀌므로 이름만 견주고, 전체명단에 같은 이름이 둘이면 직분까지 견줍니다
+  const isSame = (name, r) => { const n = whoIs(r); return name === n || bare(name) === bare(n) && roster().filter(x => bare(whoIs(x)) === bare(n)).length < 2; };
+  const everyone = () => boxes().flatMap(([k, a]) => a.map(n => k + '/' + n)).concat(Object.keys(D.adds || {}));
+  const autoFaith = r => {
+    const had = (...K) => D.baptism.records.some(x => x.list.some(l => K.includes(l[0]) && l[1].some(n => isSame(n, r))));
+    return everyone().some(w => (w.startsWith(HOME + '/') || placeOf(w) === HOME) && isSame(whoIs(w), r)) || had('세례', '입교') ? '🔴' : had('학습') ? '🟡' : '🟢';
+  };
+  const faithOf = r => markOf(r) || autoFaith(r);
   const placeOf = who => (copyOf(who) || [])[0] || (D.moves || {})[who] || who.split('/')[0];
   const inBox = k => boxes().flatMap(([from, a]) => a.map(n => from + '/' + n)).concat(Object.keys(D.adds || {})).filter(w => placeOf(w) === k);
-  const whoList = (a, cls, tip = '꾹 누르면 옮기거나 고칠 수 있습니다') => `<ul class="names ${cls}">${a.map(w => `<li><button type="button" data-who="${esc(w)}" aria-haspopup="dialog" title="${tip}">${esc(whoIs(w))}</button></li>`).join('')}</ul>`;
-  const rosterHtml = () => {
-    const at = (k, a) => a.map(n => k + '/' + n), G = D.groups, tip = '누르면 박스에 넣거나 고칠 수 있습니다';
-    const L = Object.entries(G.list).map(([k, g]) => [k, at(k, [...g.leaders, ...g.members])]), N = Object.entries(G.next).map(([k, a]) => [k, at(k, a)]);
-    return `<section class="roster"><h2>전체명단 ${[...L, ...N].reduce((n, x) => n + x[1].length, 0)}명</h2>${p('우림과 둠밈의 명단입니다. 이름을 누르고 박스를 고르면 그 박스에 이름이 하나 더 생깁니다. 전체명단의 이름은 그대로 남습니다.')}
-      ${L.map(([k, a]) => `<h3>${esc(k)}조 <small>${a.length}명</small></h3>${whoList(a, 'card', tip)}`).join('')}<div class="next">${N.map(([k, a]) => `<div><h3>${esc(k)} <small>${a.length}명</small></h3>${whoList(a, '', tip)}</div>`).join('')}</div></section>`;
+  const whoList = (a, cls, tip = '꾹 누르면 옮기거나 고칠 수 있습니다', dots = false) => `<ul class="names ${cls}">${a.map(w => `<li><button type="button" data-who="${esc(w)}" aria-haspopup="dialog" title="${tip}">${dots ? dot(faithOf(w)) : ''}${esc(whoIs(w))}</button></li>`).join('')}</ul>`;
+  const dot = c => `<i class="dot ${FAITH[c][1]}" role="img" aria-label="${FAITH[c][0]}"></i>`;
+  // 권사, 집사, 성도, 다음세대 차례로, 그 안에서는 가나다순
+  const RANK = ['권사', '집사', '성도', '다음세대'];
+  const rankOf = w => {
+    const next = x => (x.split('/')[0] in D.groups.next), n = whoIs(w), job = n.split(' ')[1] || '';
+    if(isRoster(w) ? next(w) : job === '학생' || roster().some(r => next(r) && isSame(n, r))) return 3;
+    return job === '권사' ? 0 : job === '집사' ? 1 : 2;
   };
-  const people = () => { const a = inBox(HOME); return `<h2>세례교인 명단 ${a.length}명</h2>${p('이름을 꾹 누르면 아래 박스로 옮기거나 이름과 직분을 고칠 수 있습니다. 박스 안의 이름도 꾹 누르면 됩니다.')}${whoList(a, 'card')}${p('파일에 ‘2014년 11월 12일 이전 세례교인’으로 적힌 명단에서 시작했습니다. 그 뒤에 세례받은 분도 몇 분 들어 있습니다.', 'note')}
+  const inOrder = a => a.map(w => [rankOf(w), whoIs(w), w]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1], 'ko')).map(x => x[2]);
+  // 세례교인 명단: 그 자리에 있는 이름에, 전체명단에서 빨간색인데 빠진 분을 더하고 다른 색으로 바꾼 분은 뺍니다
+  const baptized = () => {
+    const R = roster(), a = inBox(HOME).filter(w => !R.some(r => markOf(r) && markOf(r) !== '🔴' && isSame(whoIs(w), r))), away = everyone().filter(w => placeOf(w) !== HOME);
+    return inOrder(a.concat(R.filter(r => faithOf(r) === '🔴' && !a.some(w => isSame(whoIs(w), r)) && (markOf(r) || !away.some(w => isSame(whoIs(w), r))))));
+  };
+  const rosterHtml = () => {
+    const all = inOrder(roster()), n = c => all.filter(w => faithOf(w) === c).length;
+    return `<section class="roster"><h2>전체명단 ${all.length}명</h2>${p('이름을 꾹 누르면 신급과 이름, 직분을 고치거나 박스에 넣을 수 있습니다. 빨간색으로 바꾸면 위의 세례교인 명단에도 올라갑니다.')}
+      <p class="legend">${Object.keys(FAITH).map(c => `<span>${dot(c)}${FAITH[c][0]} ${n(c)}명</span>`).join('')}</p>
+      ${RANK.map((t, i) => [t, all.filter(w => rankOf(w) === i)]).filter(x => x[1].length).map(([t, a]) => `<h3>${t} <small>${a.length}명</small></h3>${whoList(a, 'card', '꾹 누르면 고칠 수 있습니다', true)}`).join('')}</section>`;
+  };
+  const people = () => { const a = baptized(); return `<h2>세례교인 명단 ${a.length}명</h2>${p('이름을 꾹 누르면 아래 박스로 옮기거나 이름과 직분을 고칠 수 있습니다. 박스 안의 이름도 꾹 누르면 됩니다.')}${whoList(a, 'card')}${p('파일에 ‘2014년 11월 12일 이전 세례교인’으로 적힌 명단에서 시작했습니다. 전체명단에서 빨간색인 분도 함께 나옵니다.', 'note')}
       <div class="boxes">${D.baptism.others.map(([k]) => { const b = BOX[k] || ['📁', '#8f78dd', '#ece5ff'], x = inBox(k); return `<div class="group" data-box="${esc(k)}" style="--c:${b[1]};--s:${b[2]}"><h3><span aria-hidden="true">${b[0]}</span>${esc(k)} <small>${x.length}명</small></h3>${x.length ? whoList(x, '') : '<p class="note">아직 없습니다.</p>'}</div>`; }).join('')}</div>${rosterHtml()}`; };
   function mvSay(m, undo){
     const old = $('mv-say'); if(old) old.remove(); clearTimeout(mvWait); if(!m || !$('ppl')) return;
@@ -402,7 +430,7 @@ tbody th,.date{white-space:nowrap}
     else if(c) S.adds[o.who] = [o.to, c[1]]; else S.moves[o.who] = o.to;
     return {ok:true, ...S};
   }
-  function mvDo(op, text, undo){
+  function mvDo(op, text, undo, next){
     if(mvBusy || !D) return;
     const d = D, fail = m => { mvBusy = false; if(D === d) mvSay(/[가-힣]/.test(m) ? m : '저장하지 못했습니다. 잠시 후 다시 해 주세요.'); };
     const done = out => {
@@ -410,29 +438,31 @@ tbody th,.date{white-space:nowrap}
       mvBusy = false; if(D !== d) return; D.moves = out.moves; D.names = out.names; D.adds = out.adds; if(!$('ppl')) return;
       const keep = () => op.add || isRoster(op.who || '') ? document.querySelector('.roster').getBoundingClientRect().top : 0, y = keep();
       $('ppl').innerHTML = people(); window.scrollBy(0, keep() - y);   // 위의 박스가 길어져도 보던 전체명단이 밀려나지 않게
-      const b = document.querySelector(`#ppl [data-who="${CSS.escape(out.added || op.who)}"]`); if(b) b.classList.add('came');
-      mvSay(text, undo && (() => undo(out)));
+      document.querySelectorAll(`#ppl [data-who="${CSS.escape(out.added || op.who)}"]`).forEach(b => b.classList.add('came'));
+      mvSay(text, undo && (() => undo(out))); if(next) next();
     };
     if(window.PREVIEW) return done(mvLocal(op));
     mvBusy = true; mvSay('저장하는 중…');
     fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, move: op})}).then(r => r.json()).then(done).catch(e => fail(e.message));
   }
-  const moveTo = (who, to, back) => { const was = placeOf(who); mvDo({who, to}, `${whoIs(who)} 님을 ${toWhere(to)}${to === HOME ? '으' : ''}로 ${back ? '되돌렸' : '옮겼'}습니다.`, back ? null : () => moveTo(who, was, true)); };
-  const nameTo = (who, name, back) => { const was = whoIs(who); if(name !== was) mvDo({who, name}, `${back ? '되돌렸' : '고쳤'}습니다: ${was} → ${name}`, back ? null : () => nameTo(who, was, true)); };
+  const moveTo = (who, to, back) => { const was = placeOf(who); mvDo({who, to}, `${whoIs(who)} 님을 ${toWhere(to)}${to === HOME ? '으' : ''}로 ${back ? '되돌렸' : '옮겼'}습니다.`, back ? null : () => moveTo(who, was, true),
+    () => { const r = to === HOME && roster().find(r => markOf(r) && markOf(r) !== '🔴' && isSame(whoIs(who), r)); if(r) faithTo(r, '🔴'); }); };   // 노란색·초록색으로 바꿔 둔 분을 명단으로 옮기면 빨간색으로
+  const nameTo = (who, name, back) => { const was = whoIs(who); if(name !== was) mvDo({who, name: name + (markOf(who) ? ' ' + markOf(who) : '')}, `${back ? '되돌렸' : '고쳤'}습니다: ${was} → ${name}`, back ? null : () => nameTo(who, was, true)); };
+  const faithTo = (who, c, back) => { const was = faithOf(who), name = whoIs(who); if(c !== was) mvDo({who, name: name + (c === autoFaith(who) ? '' : ' ' + c)}, `${name} 님을 ${c} ${FAITH[c][0]}으로 ${back ? '되돌렸' : '바꿨'}습니다.${c === '🔴' ? ' 세례교인 명단에도 올라갑니다.' : was === '🔴' ? ' 세례교인 명단에서는 빠집니다.' : ''}`, back ? null : () => faithTo(who, was, true)); };
   const addTo = (name, to, back) => mvDo({add: name, to}, back ? `${name} 님을 ${toWhere(to)}에 다시 넣었습니다.` : `${name} 님을 ${toWhere(to)}에 하나 더 넣었습니다.`, back ? null : out => takeOut(out.added, true));
   const takeOut = (who, back) => { const name = whoIs(who), at = placeOf(who); mvDo({who, drop: true}, `${name} 님을 ${toWhere(at)}에서 뺐습니다.`, back ? null : () => addTo(name, at, true)); };
   function moveAsk(b){
     if(mvBusy || !D || $('mv')) return;
     const who = b.dataset.who, ros = isRoster(who), at = ros ? '' : placeOf(who), full = whoIs(who), g = document.createElement('dialog');
     g.id = 'mv'; g.setAttribute('aria-labelledby', 'mv-t');
-    g.innerHTML = `<h3 id="mv-t">${esc(full)}</h3><p>${ros ? '어디에 하나 더 넣을까요?' : '어디로 옮길까요?'}</p><div>${boxes().filter(x => x[0] !== at).map(([k]) => `<button type="button" class="btn jua${k === HOME ? ' home' : ''}" data-to="${esc(k)}">${k === HOME ? (ros ? '✝ 세례교인 명단에' : '↩ 세례교인 명단으로') : `<span aria-hidden="true">${(BOX[k] || ['📁'])[0]}</span> ${esc(k)}`}</button>`).join('')}<button type="button" class="btn jua edit" data-edit>✏️ 이름·직분 고치기</button>${copyOf(who) ? '<button type="button" class="btn jua edit" data-drop>➖ 여기에서 빼기</button>' : ''}</div><button type="button" class="more" data-to="">그대로 두기</button>`;
+    g.innerHTML = `<h3 id="mv-t">${esc(full)}</h3>${ros ? `<p>신급을 골라 주세요</p><div class="faith">${Object.keys(FAITH).map(c => `<button type="button" class="btn jua" data-faith="${c}" aria-pressed="${c === faithOf(who)}">${dot(c)}${FAITH[c][0]}</button>`).join('')}</div>` : ''}<p>${ros ? '박스에도 넣을까요?' : '어디로 옮길까요?'}</p><div>${boxes().filter(x => x[0] !== at && !(ros && x[0] === HOME)).map(([k]) => `<button type="button" class="btn jua${k === HOME ? ' home' : ''}" data-to="${esc(k)}">${k === HOME ? '↩ 세례교인 명단으로' : `<span aria-hidden="true">${(BOX[k] || ['📁'])[0]}</span> ${esc(k)}`}</button>`).join('')}<button type="button" class="btn jua edit" data-edit>✏️ 이름·직분 고치기</button>${copyOf(who) ? '<button type="button" class="btn jua edit" data-drop>➖ 여기에서 빼기</button>' : ''}</div><button type="button" class="more" data-to="">그대로 두기</button>`;
     let fresh = false; g.addEventListener('pointerdown', () => { fresh = true; });   // 꾹 누른 손을 떼는 것이 버튼을 누른 것으로 되지 않게, 새로 누른 것만 받습니다
     g.addEventListener('click', e => {
       const t = e.target.closest('button'); if(!t || (!fresh && e.detail)) return;
       if(t.dataset.edit !== undefined) return edit();
       if(t.dataset.job){ const i = $('mv-j'); i.value = [t.dataset.job, (i.value.match(/\(.*\)/) || [''])[0]].join(' ').trim(); return; }
       if(t.type === 'submit') return;
-      g.close(); if(t.dataset.drop !== undefined) takeOut(who); else if(t.dataset.to) ros ? addTo(full, t.dataset.to) : moveTo(who, t.dataset.to);
+      g.close(); if(t.dataset.faith) faithTo(who, t.dataset.faith); else if(t.dataset.drop !== undefined) takeOut(who); else if(t.dataset.to) ros ? addTo(full, t.dataset.to) : moveTo(who, t.dataset.to);
     });
     const edit = () => {
       const i = full.indexOf(' ');
