@@ -99,6 +99,7 @@ nav{gap:8px;padding-top:4px;padding-bottom:4px}nav button{border:2px solid var(-
 .panel,#msg{max-width:none;border:3px solid var(--ink);border-radius:20px}.panel h2{font-size:1.4rem}
 .sheet{border:1px solid var(--line)}#ledwrap{max-height:640px}
 }
+@media screen and (max-width:700px){#p-item .panel{padding:14px 10px}#itable{font-size:15px}#itable th,#itable td{padding:5px 4px}#itable td{overflow-wrap:anywhere}#itable td.n{overflow-wrap:normal}#itable button[data-k]{padding:4px 10px;min-height:40px}#itable .k{display:table;margin:0}.edit{padding:10px;gap:10px}.edit .row button{padding:6px 14px}}
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ nav{gap:8px;padding-top:4px;padding-bottom:4px}nav button{border:2px solid var(-
 <div class="panel" id="empty" style="margin-top:24px" hidden><h2>헌금관리 자료를 불러오세요</h2><p>헌금관리 프로그램에서 저장한 JSON 파일을 고르면 회계보고서가 만들어집니다. 한 번 불러오면 이 브라우저에 저장되어 다음에도 바로 보이고, 새 파일을 올리면 연도별로 쌓입니다. 자료는 인터넷으로 보내지 않습니다. 여러 사람이 쓰는 컴퓨터에서는 다 쓴 뒤 자료를 지우세요.</p><button class="main" id="load2">자료 불러오기</button></div>
 <main>
  <section id="p-item" hidden><div class="panel"><button type="button" id="iback">← 돌아가기</button><h2 id="ititle"></h2><p id="isum"></p><p id="isay" role="status"></p><button type="button" id="iadd">내역 추가</button><div id="inew"></div><div class="scroll"><table id="itable"></table></div><p class="hint">여기서 고치면 이 브라우저의 재정노트에만 반영됩니다. 헌금관리 프로그램의 자료는 바뀌지 않습니다.</p></div></section>
- <p class="hint tip1" id="hint">수입·지출 항목을 길게 누르면 세부 내역을 보고 고칠 수 있습니다.</p>
+ <p class="hint tip1" id="hint">수입·지출 항목을 누르면 그 항목의 1년 내역을 보고 고칠 수 있습니다.</p>
  <section id="p-report"><div id="report"></div></section>
  <section id="p-month" hidden>
   <div class="panel"><h2>월별 수입과 지출</h2><div class="leg"><span class="tag">수입</span><span class="tag o">지출</span></div><div class="scroll"><div id="chart"></div></div></div>
@@ -123,7 +124,7 @@ nav{gap:8px;padding-top:4px;padding-bottom:4px}nav button{border:2px solid var(-
  <section id="p-ledger" hidden><div class="panel"><h2>거래내역</h2>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"><select id="lt" aria-label="구분"><option value="">수입·지출 전체</option><option value="1">수입</option><option value="0">지출</option></select><select id="lc" aria-label="항목"></select><input type="search" id="lq" placeholder="세부 항목·메모·금액 검색" aria-label="검색"></div>
   <p id="lsum"></p><div id="ledwrap"><table id="led"></table></div></div></section>
- <section id="p-check" hidden><div class="panel" id="edits" hidden><h2>재정노트에서 고친 내역</h2><p>헌금관리 프로그램에는 반영되지 않았습니다. 이 목록을 보고 헌금관리에서도 고쳐 두면 두 자료가 같아집니다.</p><ul id="elist"></ul></div><div class="panel"><h2>확인이 필요한 내역</h2><p>선택한 연도 전체를 자동으로 살펴본 결과입니다. 잘못이라는 뜻은 아니며, 고칠 것이 있으면 결산보고서에서 그 항목을 길게 눌러 고치거나, 헌금관리 프로그램에서 수정한 뒤 자료를 다시 불러오세요.</p><div id="checks"></div></div></section>
+ <section id="p-check" hidden><div class="panel" id="edits" hidden><h2>재정노트에서 고친 내역</h2><p>헌금관리 프로그램에는 반영되지 않았습니다. 이 목록을 보고 헌금관리에서도 고쳐 두면 두 자료가 같아집니다.</p><ul id="elist"></ul></div><div class="panel"><h2>확인이 필요한 내역</h2><p>선택한 연도 전체를 자동으로 살펴본 결과입니다. 잘못이라는 뜻은 아니며, 고칠 것이 있으면 결산보고서에서 그 항목을 눌러 고치거나, 헌금관리 프로그램에서 수정한 뒤 자료를 다시 불러오세요.</p><div id="checks"></div></div></section>
 </main>
 <div id="tip"></div>
 <script id="core">
@@ -202,11 +203,11 @@ const title=()=>{const p=PER[$('#per').value];return R.y+'년도 '+(p[0]==='연�
 const openName=()=>R.m1===1?'전년도 이월금':'앞 기간 이월금';
 const ed=(k,ph,cls='')=>`<span contenteditable="plaintext-only" class="${cls}" data-k="${k}" data-ph="${ph}" role="textbox" aria-label="${ph}">${esc(form[k]||'')}</span>`;
 
-// 항목 세부 내역: 길게 누르면 열리고, 그 자리에서 고친다
+// 항목 세부 내역: 누르면 고른 기간과 상관없이 그해 1년 내역이 열리고, 그 자리에서 고친다
 // 고친 거래는 o(원래 값), 새로 넣은 거래는 n:1, 지운 거래는 D.del 에 남겨 언제든 되돌린다
 let item=null,back=null,ilist=[],editing=null;
 const F=['d','c','s','a','m'],pick=t=>({i:t.i,d:t.d,c:t.c,s:t.s,a:t.a,m:t.m});
-const key=(i,c,s)=>` data-i="${i}" data-c="${esc(c)}"${s==null?'':` data-s="${esc(s)}"`} tabindex="0" title="길게 누르면 세부 내역이 열립니다"`;
+const key=(i,c,s)=>` data-i="${i}" data-c="${esc(c)}"${s==null?'':` data-s="${esc(s)}"`} tabindex="0" title="누르면 1년 내역이 열립니다"`;
 const uniq=a=>[...new Set(a)],catsOf=i=>uniq([...(i?D.ic:D.ec),...D.tx.filter(t=>t.i===i).map(t=>t.c)]);
 const subsOf=(i,c)=>uniq([...((i?(D.is||{}):D.es)[c]||[]),...D.tx.filter(t=>t.i===i&&t.c===c).map(t=>t.s)]).filter(Boolean);
 const opts=(l,v,none)=>(none?`<option value="">${none}</option>`:'')+l.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('');
@@ -217,13 +218,14 @@ function openItem(o,t){back={tab:tab==='item'?back.tab:tab,y:scrollNow()};item=o
 function formHtml(t){const n=!t,v=t||{d:R.last&&+R.last.slice(5,7)>=R.m1&&+R.last.slice(5,7)<=R.m2?R.last:`${R.y}-${String(R.m1).padStart(2,'0')}-01`,c:item.c,s:item.s||'',a:'',m:''};
   return`<form id="iform" class="edit" novalidate><label>날짜<input type="date" name="d" value="${v.d}"></label><label>항목<select name="c">${opts(catsOf(item.i),v.c)}</select></label><label>세부 항목<select name="s">${opts(subsOf(item.i,v.c),v.s,'없음')}</select></label><label>금액(원)<input name="a" inputmode="numeric" autocomplete="off" value="${v.a===''?'':won(v.a)}"></label><label class="wide">메모<input name="m" maxlength="200" autocomplete="off" value="${esc(v.m)}"></label><p class="wide bad" role="alert"></p><div class="wide row"><button class="main">${n?'추가':'저장'}</button><button type="button" data-do="cancel">취소</button>${n?'':'<button type="button" class="del" data-do="del">이 내역 지우기</button>'}</div></form>`}
 function drawItem(){if(!item)return;const mo=t=>+t.d.slice(5,7);
-  ilist=D.tx.filter(t=>t.i===item.i&&t.c===item.c&&(item.s==null||t.s===item.s)&&t.d.slice(0,4)===R.y&&(isCarry(t)||mo(t)>=R.m1&&mo(t)<=R.m2));
+  ilist=D.tx.filter(t=>t.i===item.i&&t.c===item.c&&(item.s==null||t.s===item.s)&&t.d.slice(0,4)===R.y);
   if(editing&&editing!=='new'&&!ilist.includes(editing))editing=null;
   $('#ititle').textContent=[item.i?'수입':'지출',item.c,item.s].filter(Boolean).join(' › ');
-  $('#isum').textContent=`${R.y}년 ${R.m1===R.m2?R.m1+'월':R.m1+'월~'+R.m2+'월'}, ${won(ilist.length)}건, 합계 ${won(sum(ilist))}원`;
+  $('#isum').textContent=`${R.y}년 1년 전체, ${won(ilist.length)}건, 합계 ${won(sum(ilist))}원`;
   $('#inew').innerHTML=editing==='new'?formHtml():'';$('#iadd').hidden=editing==='new';
-  const sub=item.s==null&&ilist.some(t=>t.s),memo=ilist.some(t=>t.m),n=3+sub+memo;
-  $('#itable').innerHTML=`<thead><tr><th>날짜</th>${sub?'<th>세부 항목</th>':''}${memo?'<th>메모</th>':''}<th class="n">금액(원)</th><th></th></tr></thead><tbody>${ilist.map((t,k)=>`<tr><td style="white-space:nowrap">${t.d.slice(5).replace('-','/')}${t.n?'<b class="k">추가</b>':t.o?'<b class="k">고침</b>':''}</td>${sub?`<td>${esc(t.s)}</td>`:''}${memo?`<td>${esc(t.m)}</td>`:''}<td class="n">${won(t.a)}</td><td class="n"><button type="button" data-k="${k}" aria-label="${md(t.d)} ${won(t.a)}원 수정">수정</button></td></tr>${t===editing?`<tr><td colspan="${n}" class="formcell">${formHtml(t)}</td></tr>`:''}`).join('')||`<tr><td colspan="${n}">이 기간에는 내역이 없습니다.</td></tr>`}</tbody>`}
+  const sub=item.s==null&&ilist.some(t=>t.s),memo=ilist.some(t=>t.m),n=3+sub+memo,ms=new Set(ilist.map(mo)),
+    head=(t,k)=>{if(ms.size<2||k&&mo(ilist[k-1])===mo(t))return'';const l=ilist.filter(x=>mo(x)===mo(t));return`<tr class="t"><td colspan="${n-2}">${mo(t)}월 <small>${won(l.length)}건</small></td><td class="n">${won(sum(l))}</td><td></td></tr>`};
+  $('#itable').innerHTML=`<thead><tr><th>날짜</th>${sub?'<th>세부 항목</th>':''}${memo?'<th>메모</th>':''}<th class="n">금액(원)</th><th></th></tr></thead><tbody>${ilist.map((t,k)=>head(t,k)+`<tr><td style="white-space:nowrap">${t.d.slice(5).replace('-','/')}${t.n?'<b class="k">추가</b>':t.o?'<b class="k">고침</b>':''}</td>${sub?`<td>${esc(t.s)}</td>`:''}${memo?`<td>${esc(t.m)}</td>`:''}<td class="n">${won(t.a)}</td><td class="n"><button type="button" data-k="${k}" aria-label="${md(t.d)} ${won(t.a)}원 수정">수정</button></td></tr>${t===editing?`<tr><td colspan="${n}" class="formcell">${formHtml(t)}</td></tr>`:''}`).join('')||`<tr><td colspan="${n}">이 해에는 내역이 없습니다.</td></tr>`}</tbody>`}
 function commit(m){D.tx.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:y.i-x.i);const ok=store.set('data',D);init(R.y);
   $('#isay').textContent=m+(ok?'':' 브라우저에 저장하지 못해, 창을 닫으면 사라집니다.')}
 $('#p-item').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements,bad=x=>{e.target.querySelector('.bad').textContent=x};
@@ -244,7 +246,7 @@ $('#p-item').addEventListener('click',e=>{const b=e.target.closest('button');if(
   else if(b.dataset.do==='cancel'){editing=null;drawItem()}
   else if(b.dataset.do==='del'){const t=editing;if(D.tx.length<2)return;if(!confirm(`${md(t.d)} ${nm(t)} ${won(t.a)}원을 지울까요? 점검 화면에서 되돌릴 수 있습니다.`))return;
     D.tx.splice(D.tx.indexOf(t),1);if(!t.n)(D.del=D.del||[]).push(t.o||pick(t));editing=null;commit('지웠습니다. 점검 화면에서 되돌릴 수 있습니다.')}});
-// 길게 누르기(0.5초). 움직이거나 화면을 밀면 취소한다. 키보드는 Enter
+// 누르거나 길게 누르면(0.5초) 열린다. 움직이거나 화면을 밀면 취소한다. 키보드는 Enter
 let press=null,eat=false;
 const target=e=>e.target.closest('tr[data-c],tr[data-row]');
 function openRow(r){if(r.dataset.row){const t=lrows[r.dataset.row];return openItem({i:t.i,c:t.c,s:null},D.tx.find(x=>x===t.ref))}openItem({i:+r.dataset.i,c:r.dataset.c,s:r.dataset.s??null})}
@@ -254,6 +256,7 @@ document.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press
 for(const n of['pointerup','pointercancel','scroll','blur'])window.addEventListener(n,drop,true);
 window.addEventListener('pointerup',()=>setTimeout(()=>{eat=false},60),true);
 document.addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('click',e=>{const r=target(e);if(r&&r.isConnected)openRow(r)});
 document.addEventListener('contextmenu',e=>{if((press||eat)&&(target(e)||eat))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-c]'))openRow(e.target)});
 // 점검 화면의 고친 내역
