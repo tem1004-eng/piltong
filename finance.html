@@ -85,6 +85,8 @@ tr[data-c],tr[data-row]{cursor:pointer;-webkit-user-select:none;user-select:none
 .formcell{padding:6px 0!important}#elist{padding-left:20px}#elist li{margin:8px 0}
 @media(max-width:700px){.edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px}.edit label:first-child{grid-column:1/-1}}
 @media print{#p-item,#hint{display:none!important}}
+#bal{border:2px solid var(--ink);border-radius:10px;width:10.5em;max-width:100%;min-height:36px;padding:3px 8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;background:#fffbe6}#balnote{margin:6px 0 0;font-size:13px;color:var(--sub)}#balnote:empty{display:none}
+@media print{#bal{border:0!important;background:none;padding:0;min-height:0;width:auto}#bal::placeholder{color:transparent}tr:has(#bal:placeholder-shown),tr:has(#bal:placeholder-shown)+tr,#balnote{display:none}}
 /* 필통목회홈 안에서 보이는 모양 */
 :root{--ink:#1f2b52;--sub:#5a6486;--line:#d5deef;--navy:#1f2b52;--soft:#eef4fd}
 @media screen{
@@ -267,9 +269,18 @@ function drawEdits(){const tx=t=>`${md(t.d)} ${nm(t)} ${won(t.a)}원${t.m?`, 메
 $('#elist').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const{t,o}=elist[b.dataset.u];
   if(o){D.del.splice(D.del.indexOf(o),1);D.tx.push({...o})}else if(t.n)D.tx.splice(D.tx.indexOf(t),1);else{Object.assign(t,t.o);delete t.o}commit('');say('되돌렸습니다.')});
 
+// 지출 맨 끝의 잔액: 직접 넣는 값. 연도와 기간마다 따로 기억하고, 거래와 다른 합계에는 넣지 않는다
+const balKey=()=>`bal_${R.y}_${R.m1}_${R.m2}`,balance=()=>typeof form[balKey()]==='number'?form[balKey()]:null;
+function balNote(){const b=balance();if(b===null)return'';const d=R.open+R.inc-R.exp-b,x=`${openName()} + 수입 합계 = ${won(R.open+R.inc)}원`;return d?`${x}, 총계와 ${won(Math.abs(d))}원 차이 (총계가 ${d>0?'적음':'많음'})`:`${x}, 총계와 맞습니다.`}
+const balRows=()=>{const b=balance();return`<tr class="c"><td><label for="bal">잔액</label></td><td></td><td class="n"><input id="bal" inputmode="numeric" autocomplete="off" placeholder="금액 넣기" value="${b===null?'':won(b)}"></td><td></td></tr><tr class="t"><td>총계 (지출 + 잔액)</td><td></td><td class="n" id="baltot">${won(R.exp+(b||0))}</td><td></td></tr>`};
+document.addEventListener('change',e=>{if(e.target.id!=='bal')return;const raw=e.target.value.replace(/[,\s원]/g,'');
+  if(raw&&!/^-?\d{1,13}$/.test(raw)){$('#balnote').textContent='잔액은 숫자로 넣어 주세요.';return}
+  if(raw)form[balKey()]=Number(raw);else delete form[balKey()];const ok=store.set('form',form),b=balance();
+  e.target.value=b===null?'':won(b);$('#baltot').textContent=won(R.exp+(b||0));$('#balnote').textContent=balNote()+(ok?'':' 브라우저에 저장하지 못해, 창을 닫으면 사라집니다.')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bal')e.target.blur()});
 function groupTable(G,total,label){const io=label==='수입 합계'?1:0;
   const sub=$('#subs').checked;
-  return`<table><thead><tr><th>항목</th><th class="n">건수</th><th class="n">금액(원)</th><th class="n">비율</th></tr></thead><tbody>${G.map(g=>`<tr class="${sub&&g.subs.length?'c':''}"${key(io,g.name)}><td>${esc(g.name)}</td><td class="n">${won(g.n)}</td><td class="n">${won(g.a)}</td><td class="n">${pct(g.a,total)}</td></tr>`+(sub?g.subs.map(s=>`<tr class="s"${key(io,g.name,s.name)}><td>${esc(s.name)}</td><td class="n">${won(s.n)}</td><td class="n">${won(s.a)}</td><td class="n">${pct(s.a,total)}</td></tr>`).join(''):'')).join('')}<tr class="t"><td>${label}</td><td class="n">${won(G.reduce((s,g)=>s+g.n,0))}</td><td class="n">${won(total)}</td><td class="n">${total?'100%':'-'}</td></tr></tbody></table>`}
+  return`<table><thead><tr><th>항목</th><th class="n">건수</th><th class="n">금액(원)</th><th class="n">비율</th></tr></thead><tbody>${G.map(g=>`<tr class="${sub&&g.subs.length?'c':''}"${key(io,g.name)}><td>${esc(g.name)}</td><td class="n">${won(g.n)}</td><td class="n">${won(g.a)}</td><td class="n">${pct(g.a,total)}</td></tr>`+(sub?g.subs.map(s=>`<tr class="s"${key(io,g.name,s.name)}><td>${esc(s.name)}</td><td class="n">${won(s.n)}</td><td class="n">${won(s.a)}</td><td class="n">${pct(s.a,total)}</td></tr>`).join(''):'')).join('')}<tr class="t"><td>${label}</td><td class="n">${won(G.reduce((s,g)=>s+g.n,0))}</td><td class="n">${won(total)}</td><td class="n">${total?'100%':'-'}</td></tr>${io?'':balRows()}</tbody></table>${io?'':`<p id="balnote" role="status">${balNote()}</p>`}`}
 function matrixRows(sub){ // [종류, 이름, 월별 값..., 합계]
   const ms=R.months.map(m=>m.m),row=(k,g)=>[k,g.name,...ms.map(m=>g.m[m]),g.a],r=[];
   const grp=G=>G.forEach(g=>{r.push([sub&&g.subs.length?'c':'',...row('',g).slice(1)]);if(sub)g.subs.forEach(s=>r.push(row('s',s)))});
@@ -363,7 +374,7 @@ function workbook(){
   s1.push(null,null,null,[]); // 6~8행은 합계 행 위치가 정해진 뒤 채운다
   const block=(G,n)=>{s1.push([B,n,'세부 항목','금액','건수']);const f=s1.length+1;for(const g of G){if(g.subs.length){const rest=g.a-sum(g.subs);g.subs.forEach(s=>s1.push([g.name,s.name,s.a,s.n]));if(rest)s1.push([g.name,'(세부 없음)',rest,g.n-g.subs.reduce((x,s)=>x+s.n,0)])}else s1.push([g.name,'',g.a,g.n])}
     const l=s1.length,tot=sum(G),cnt=G.reduce((x,g)=>x+g.n,0);s1.push(l>=f?[B,n+' 합계','',{f:`SUM(C${f}:C${l})`,v:tot},{f:`SUM(D${f}:D${l})`,v:cnt}]:[B,n+' 합계','',0,0]);return s1.length};
-  const a=block(R.IG,'수입');s1.push([]);const e=block(R.EG,'지출');
+  const a=block(R.IG,'수입');s1.push([]);const e=block(R.EG,'지출'),bl=balance();if(bl!==null)s1.push(['잔액','',bl],[B,'총계 (지출 + 잔액)','',{f:`C${e}+C${e+1}`,v:R.exp+bl}]);
   s1[5]=['수입 합계','',{f:'C'+a,v:R.inc}];s1[6]=['지출 합계','',{f:'C'+e,v:R.exp}];s1[7]=[B,'차기 이월금','',{f:'C5+C6-C7',v:R.close}];
   const s2=[[B,'항목',...R.months.map(m=>m.m+'월'),'합계'],...matrixRows(true).map(([k,n,...v])=>k==='s'?['   '+n,...v]:[B,n,...v])];
   let b=R.open;const s3=[[B,'날짜','항목','세부 항목','메모','수입','지출','잔액'],['',openName(),'','','','',R.open],...R.P.map(t=>[t.d,t.c,t.s,t.m,t.i?t.a:'',t.i?'':t.a,b+=t.i?t.a:-t.a])];
