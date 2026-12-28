@@ -247,6 +247,7 @@ tbody th,.date{white-space:nowrap}
 .dot{display:inline-block;flex:none;width:.85em;height:.85em;margin-right:7px;border:1.5px solid rgba(31,43,82,.45);border-radius:50%;vertical-align:-.06em}.dot.red{background:#ff1626}.dot.yellow{background:#ffd600}.dot.green{background:#14b84a}.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:700}#mv .faith{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}#mv .faith .btn{flex-direction:column;gap:4px;padding:8px 4px;border-radius:18px;font-size:1.05rem}#mv .faith .dot{width:24px;height:24px;margin:0}#mv .faith [aria-pressed=true]{background:#fff3c4;box-shadow:inset 0 0 0 2px var(--ink)}
 .evp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.evc{padding:16px 20px;border:2px solid var(--line);border-top:8px solid var(--orange);border-radius:18px;background:#fff}.evc progress{width:100%;height:18px;margin:8px 0 2px;accent-color:#1c7d55}.evc ul{margin:0;padding:0;list-style:none}.evc li{padding:6px 0;border-top:2px dotted var(--line)}.evc li button{display:block;width:100%;min-height:32px;padding:0;border:0;background:none;text-align:left;font-weight:700;cursor:pointer}.evc small{color:var(--muted)}.evc .late{color:var(--red);font-weight:700}@media(max-width:760px){.evp{grid-template-columns:minmax(0,1fr)}}
 .rites p span{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}.rites [data-who],.leaders [data-who]{margin:0;padding:2px 8px}.leaders{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}.leaders [data-who]{font-weight:700}.names li small{color:var(--muted);margin-right:8px}
+.pptbar{display:flex;justify-content:flex-end;margin-bottom:-10px}.pptbar .btn{min-height:36px;padding:3px 14px;font-size:.95rem}#ppt{width:min(680px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink)}#ppt::backdrop{background:rgba(31,43,82,.55)}#ppt h3{margin:0;font-size:1.5rem}#ppt-say{margin:8px 0 14px;font-weight:700}#ppt-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ppt-pics img{display:block;width:100%;border:2px solid var(--line);border-radius:10px}#ppt .row{margin-top:16px}
 #mv-say{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;border:3px solid var(--ink);border-radius:20px;background:#fffdf2;box-shadow:0 6px 0 rgba(31,43,82,.2)}#mv-say{pointer-events:none}#mv-say .btn{flex:none;pointer-events:auto}
 @media(max-width:760px){.posts{grid-template-columns:1fr}.posts .names{columns:2}.tally{grid-template-columns:1fr 1fr}.rites li{grid-template-columns:1fr}.names.card{columns:2}.boxes{grid-template-columns:1fr}[data-who]{min-height:40px}.roster .names.card{padding:12px;column-gap:6px}.roster .names button{padding:4px 6px;margin:-1px 0;white-space:nowrap}.roster .dot{margin-right:5px}#mv{padding:16px 14px}#mv .btn{padding:6px 8px}#mv p{margin:2px 0 8px}#mv .faith .btn{padding:8px 0;font-size:1rem}}
 @media(max-width:480px){.subs{flex-wrap:nowrap;gap:6px}.subs .btn{flex:1 1 auto;padding:6px 4px;font-size:1rem;white-space:nowrap}}
@@ -266,6 +267,7 @@ tbody th,.date{white-space:nowrap}
   <p class="err" id="gate-err" role="alert"></p>
 </form></div>
 <div id="site" hidden></div>
+<script src="slides.js"></script>
 <script>
 (function(){
   'use strict';
@@ -822,7 +824,7 @@ tbody th,.date{white-space:nowrap}
       ${bit ? Array.from({length:12}, (_, i) => `<span class="bit" aria-hidden="true" style="left:${(i * 37 + 4) % 98}%;animation-duration:${8 + i % 5 * 2}s;animation-delay:-${i * 1.7}s">${bit}</span>`).join('') : ''}
       <header class="wrap top"><b class="jua"><span class="mini mascot" style="width:auto;display:block">${caseSvg().replace('class="case"', 'class="case" style="animation:none;margin:0;width:46px"')}</span>필통목사의 목회홈페이지</b><button type="button" class="btn" id="lock">필통 닫기</button></header>
       <div class="wrap hi" id="hi"><div><h1 class="motto">${esc(D.motto)}</h1><p class="verse">2027년 주제 성구 · ${esc(D.verse)}</p></div><button type="button" class="mascot jua" id="pal" aria-label="필통이의 한마디 더 듣기"><span class="bubble" id="say" aria-live="polite"></span>${caseSvg()}</button></div></div>
-    <nav aria-label="목회홈페이지 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}" style="--t:var(--${x[2]})">${x[1]}</button>`).join('')}</div></nav><main class="wrap"><section id="view"></section></main>`;
+    <nav aria-label="목회홈페이지 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}" style="--t:var(--${x[2]})">${x[1]}</button>`).join('')}</div></nav><main class="wrap"><div class="pptbar"><button type="button" class="btn jua" id="ppt-go">🖼 PPT용 이미지 만들기</button></div><section id="view"></section></main>`;
     let turn = 0;
     $('pal').addEventListener('click', () => { const a = talk(); $('say').textContent = a[++turn % a.length]; });
     $('lock').addEventListener('click', () => leave(() => { gcClose(); D = null; PW = ''; notes = []; loaded = false; cur = null; turnNo++; $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); }));
@@ -843,6 +845,75 @@ tbody th,.date{white-space:nowrap}
     const f = $('fin');
     f.addEventListener('load', () => { const b = f.contentDocument.body; new f.contentWindow.ResizeObserver(() => { f.style.height = Math.ceil(b.offsetHeight) + 'px'; }).observe(b); });
   }
+  // PPT용 이미지: 보고 있는 페이지의 내용을 큰 글씨 그림으로 만들어 서버가 정해 둔 메일로 보냅니다
+  const NOWPAGE = () => orgPage() || (document.querySelector('nav [aria-current]') || {dataset:{}}).dataset.go;
+  const tb = (head, rows, w, right) => ({table:{head, rows, w, right}});
+  const DECK = {
+    home: () => { const t = today(), up = D.events.filter(e => (e.end || e.date) >= t).slice(0, 6), m = month(), r = D.months.rows[m - 1];
+      return ['교회 소식과 일정', [['다가오는 일정', [tb(['날짜', '일정'], up.map(e => [md(e.date) + (e.end ? ' ~ ' + md(e.end) : ''), e.title]), [4, 7])]], [`${r[0]}: ${r[2]}`, [tb(['구분', '내용'], [['강조', r[1]], ['날짜', r[3]], ['할 일', r[4]]], [2, 9])]],
+        ['한 해를 여는 말씀', [{p:D.intro}, tb(['구분', '성구', '말씀의 초점'], D.verses, [3, 4, 6])]], ['섬기는 분들', [{names:D.staff.map(x => whoIs(STAFF + '/' + x[1]))}]]]]; },
+    focus: () => ['목회 중점', [['목회 중점', [{p:D.focus.intro}]], ['5대 소망과 할 일', [tb(['구분', '5대 소망', '2027년에 할 일'], D.focus.rows.map(x => x.slice(0, 3)), [2, 4, 7])]], ['2026년에서 2027년으로', [{p:D.now.intro}, tb(['영역', '2026년 모습', '2027년의 과제'], D.now.rows, [2, 5, 5])]]]],
+    months: () => ['월별 목회 일정', [['한눈에 보는 한 해', [tb(['달', '강조', '주제'], D.months.rows.map(x => x.slice(0, 3)), [2, 2, 8])]], ['달마다 날짜와 사역', [tb(['달', '날짜', '사역'], D.months.rows.map(x => [x[0], x[3], x[4]]), [1.5, 6, 6])]]]],
+    evangelism(){ const E = D.evangelism, h = evHalf(0).some(x => x.end >= today()) ? 0 : 1, name = ['상반기', '하반기'][h];
+      return ['행복나눔 총동원전도주일', [['행복나눔 총동원전도주일', [{p:E.intro}]], ['전도주일 계획', [tb(['시기', '상반기', '하반기', '할 일'], E.steps.map(x => x.slice(0, 4)), [2.4, 2.4, 2.6, 7])]],
+        [`${name} 준비 체크리스트`, [tb(['날짜', '준비할 일'], evHalf(h).map(x => [md(x.date), x.checks.map((c, i) => (x.done[i] ? '☑ ' : '☐ ') + c.t).join('\n')]), [3, 9])]], ['준비주간 기도', [{p:E.prayNote}, tb(['요일', '기도 제목', '준비할 일'], E.prayer, [1.2, 6, 6])]]]]; },
+    officers: () => ['2027년 직분자', [['섬기는 분들', [tb(['맡은 일', '이름'], D.staff.map(x => [x[0], whoIs(STAFF + '/' + x[1])]), [4, 7])]], ['2027년 직분자', (D.officers || []).flatMap(([k]) => { const a = posts().filter(w => placeOf(w) === k).map(whoIs).sort((x, y) => x.localeCompare(y, 'ko')); return a.length ? [{h:k}, {names:a}] : []; })]]],
+    groups(){ const now = k => placed(roster(), k).map(whoIs);
+      return ['우림과 둠밈', [['우림과 둠밈', [...D.groups.intro.map(x => ({p:x})), {list:D.groups.aims}]], ...Object.keys(D.groups.list).map(k => [k + '조', [{h:'조장'}, {names:now(k + ' 조장')}, {h:'조원'}, {names:now(k)}]]), ['다음 세대', Object.keys(D.groups.next).flatMap(k => now(k).length ? [{h:k}, {names:now(k)}] : [])]]]; },
+    baptism(){ const all = rites(); return ['수세현황', [['세례와 학습', [tb(['구분', '인원'], RITE.map(k => [k, riteOf(k).length + '명']), [5, 5])]], ['집례 기록', [tb(['날짜', '구분', '이름'], D.baptism.records.slice().reverse().flatMap(r => RITE.map(k => [`${r.date.slice(0, 4)}년 ${md(r.date).replace(/\(.*/, '')}`, k, placed(all, r.date + ' ' + k).map(whoIs).join(', ')]).filter(x => x[2])), [4.3, 2.4, 7])]], ['세례교인 명단', [{names:baptized().map(whoIs)}]]]]; },
+    ministry: () => ['사역과 담당', [['사역과 담당', [{p:D.ministry.intro}, tb(['사역', '핵심 내용', '담당'], D.ministry.rows.map(x => [x[0], x[1], x[3]]), [3, 7, 3])]]]],
+    review: () => ['점검과 확정', [['분기별 점검', [{p:D.review.intro}, {list:D.review.items}]], ['확정한 사항', [{p:D.decided.intro}, {list:D.decided.items}]]]],
+    notes(){
+      if($('n-body')){ const w = written(); return [w.title || '설교', [[w.verse || w.title || '말씀', w.body.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => ({p:x}))]], [w.verse, w.date ? md(w.date) : ''].filter(Boolean).join(' · ')]; }
+      const l = $('nlist'), ks = l ? [l.dataset.kind] : Object.keys(KINDS);
+      return ['설교 목록', ks.map(k => [KINDS[k][1], notes.filter(x => x.kind === k).sort((a, b) => a.date < b.date ? 1 : -1)]).filter(x => x[1].length).map(([t, a]) => [t, [tb(['날짜', '제목', '본문'], a.map(x => [x.date.slice(2).replace(/-/g, '.'), x.title || '제목 없는 설교', x.verse]), [2.4, 6, 4])]])];
+    },
+    money: simple => $('fin').contentWindow.pptDeck(simple)
+  };
+  let pptBusy = false;
+  const b64 = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(b); });
+  async function pptMake(){
+    if(pptBusy || !D || $('ppt')) return;
+    const k = NOWPAGE(), my = D; let d; try { d = DECK[k](); } catch(e) { d = null; }
+    if(!d || !d[1].length) return alert(k === 'money' ? '재정노트에 자료를 먼저 불러와 주세요.' : '이 페이지에는 이미지로 만들 내용이 없습니다.');
+    pptBusy = true;
+    const g = document.createElement('dialog'), urls = []; g.id = 'ppt'; g.setAttribute('aria-labelledby', 'ppt-t');
+    g.innerHTML = '<h3 id="ppt-t">PPT용 이미지</h3><p id="ppt-say" role="status">이미지를 만드는 중…</p><div id="ppt-pics"></div><p class="row"><button type="button" class="btn go" data-ppt="1" hidden>간단히 (큰 항목만)</button><button type="button" class="btn" data-ppt="" hidden>전체 (세부 항목까지)</button><button type="button" class="btn" id="ppt-down" hidden>내려받기</button><button type="button" class="btn go" id="ppt-send" hidden>메일로 다시 보내기</button><button type="button" class="btn" id="ppt-x">닫기</button></p>';
+    const tell = t => { g.querySelector('#ppt-say').textContent = t; }, el = id => g.querySelector('#' + id);
+    g.addEventListener('close', () => { urls.forEach(u => URL.revokeObjectURL(u)); g.remove(); }); el('ppt-x').onclick = () => g.close();
+    $('site').append(g); g.showModal();
+    if(k === 'money'){   // 재정노트는 먼저 전체와 간단히 가운데 고릅니다
+      const two = g.querySelectorAll('[data-ppt]'); two.forEach(b => { b.hidden = false; }); tell('재정노트를 어떻게 만들까요?' + (D.mail ? ' 고르면 바로 메일로 보냅니다.' : ''));
+      const v = await new Promise(ok => { two.forEach(b => { b.onclick = () => ok(b.dataset.ppt); }); g.addEventListener('close', () => ok(null)); });
+      if(v === null || D !== my){ pptBusy = false; return; }
+      two.forEach(b => { b.hidden = true; }); tell('이미지를 만드는 중…'); d = DECK.money(!!v);
+    }
+    try {
+      const color = getComputedStyle(document.documentElement).getPropertyValue('--' + PAGES.find(x => x[0] === (orgPage() ? 'officers' : k))[2]).trim();
+      const pics = await Slides.make({title:d[0], sub:d[2] || '2027년', color, sections:d[1].map(([title, blocks]) => ({title, blocks}))});
+      const name = i => `${d[0].replace(/[\\/:*?"<>|]/g, ' ').slice(0, 40)}_${String(i + 1).padStart(2, '0')}.png`;
+      pics.forEach((b, i) => { const u = URL.createObjectURL(b); urls.push(u); const im = new Image(); im.src = u; im.alt = `${i + 1}쪽`; el('ppt-pics').append(im); });
+      el('ppt-down').hidden = false; el('ppt-down').onclick = async () => { for(let i = 0; i < pics.length; i++){ const a = document.createElement('a'); a.href = urls[i]; a.download = name(i); a.click(); await new Promise(r => setTimeout(r, 350)); } };
+      const send = async () => {
+        el('ppt-send').hidden = true;
+        const parts = []; let size = 0;   // 메일 한 통에 붙일 수 있는 크기를 넘지 않게 나눕니다
+        pics.forEach((b, i) => { if(!parts.length || size + b.size > 12e6 || parts[parts.length - 1].length >= 25){ parts.push([]); size = 0; } parts[parts.length - 1].push(i); size += b.size; });
+        try {
+          for(let n = 0; n < parts.length; n++){
+            tell(`${pics.length}장을 메일로 보내는 중…${parts.length > 1 ? ` (${n + 1}/${parts.length}통)` : ''}`);
+            const files = await Promise.all(parts[n].map(async i => ({name:name(i), data:await b64(pics[i])})));
+            if(D !== my) return;
+            const out = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, mail: {title: d[0] + (parts.length > 1 ? ` (${n + 1}/${parts.length})` : ''), files}})}).then(r => r.json());
+            if(!out || !out.ok) throw Error(out && out.error || '');
+          }
+          tell(`이미지 ${pics.length}장을 메일로 보냈습니다.`);
+        } catch(e) { tell(/[가-힣]/.test(e.message) ? e.message : '메일로 보내지 못했습니다. 잠시 후 다시 보내거나 내려받아 주세요.'); el('ppt-send').hidden = false; }
+      };
+      el('ppt-send').onclick = send;
+      if(D.mail && !window.PREVIEW) await send(); else tell(`이미지 ${pics.length}장을 만들었습니다. 메일은 서버 코드를 새로 배포한 뒤부터 갑니다. 지금은 내려받아 쓰세요.`);
+    } catch(e) { tell('이미지를 만들지 못했습니다. 닫고 다시 눌러 주세요.'); } finally { pptBusy = false; }
+  }
+  document.addEventListener('click', e => { if(e.target.closest('#ppt-go')) pptMake(); });
   // 첫 화면에서 제목을 누르면 그 페이지의 같은 일정으로 갑니다
   function see(id){
     show(pageOf(D.items.find(x => x.id === id))[0]);

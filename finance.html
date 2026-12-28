@@ -115,7 +115,7 @@ nav{gap:8px;padding-top:4px;padding-bottom:4px}nav button{border:2px solid var(-
 <div class="ctl"><label>연도 <select id="year"></select></label><label>기간 <select id="per"></select></label>
  <label><input type="checkbox" id="subs" checked>세부 항목 표시</label>
  <span id="src"></span><button id="reset" hidden>불러온 자료 지우기</button></div>
-<div class="panel" id="empty" style="margin-top:24px" hidden><h2>헌금관리 자료를 불러오세요</h2><p>헌금관리 프로그램에서 저장한 JSON 파일을 고르면 회계보고서가 만들어집니다. 한 번 불러오면 이 브라우저에 저장되어 다음에도 바로 보이고, 새 파일을 올리면 연도별로 쌓입니다. 자료는 인터넷으로 보내지 않습니다. 여러 사람이 쓰는 컴퓨터에서는 다 쓴 뒤 자료를 지우세요.</p><button class="main" id="load2">자료 불러오기</button></div>
+<div class="panel" id="empty" style="margin-top:24px" hidden><h2>헌금관리 자료를 불러오세요</h2><p>헌금관리 프로그램에서 저장한 JSON 파일을 고르면 회계보고서가 만들어집니다. 한 번 불러오면 이 브라우저에 저장되어 다음에도 바로 보이고, 새 파일을 올리면 연도별로 쌓입니다. 자료는 ‘PPT용 이미지 만들기’로 메일을 보낼 때 말고는 인터넷으로 나가지 않습니다. 여러 사람이 쓰는 컴퓨터에서는 다 쓴 뒤 자료를 지우세요.</p><button class="main" id="load2">자료 불러오기</button></div>
 <main>
  <section id="p-item" hidden><div class="panel"><button type="button" id="iback">← 돌아가기</button><h2 id="ititle"></h2><p id="isum"></p><p id="isay" role="status"></p><button type="button" id="iadd">내역 추가</button><div id="inew"></div><div class="scroll"><table id="itable"></table></div><p class="hint">여기서 고치면 이 브라우저의 재정노트에만 반영됩니다. 헌금관리 프로그램의 자료는 바뀌지 않습니다.</p></div></section>
  <p class="hint tip1" id="hint">수입·지출 항목을 누르면 그 항목의 1년 내역을 보고 고칠 수 있습니다.</p>
@@ -355,6 +355,10 @@ $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   e.target.value=''};
 $('#reset').onclick=()=>{if(!confirm('이 브라우저에 저장된 자료와 고친 내역, 비고·이름을 지울까요? 원본 JSON 파일은 그대로 남습니다.'))return;store.del('data');store.del('form');form={};saved=D=null;init();say('불러온 자료를 지웠습니다.')};
 $('#print').onclick=()=>window.print();
+// 목회홈의 'PPT용 이미지 만들기'가 부릅니다. 지금 고른 연도와 기간의 합계만 넘깁니다
+// simple: 세부 항목 없이 큰 항목만
+window.pptDeck=simple=>{if(!D)return null;const b=balance(),rows=(G,t)=>G.flatMap(g=>[[g.name,won(g.a),pct(g.a,t)],...(simple?[]:g.subs.map(x=>['  · '+x.name,won(x.a),pct(x.a,t)]))]).concat([['합계',won(t),'']]),T=(head,rows,w,right)=>({table:{head,rows,w,right}});
+  return[title(),[['총괄',[T(['구분','금액(원)'],[[openName(),won(R.open)],['수입 합계',won(R.inc)],['지출 합계',won(R.exp)],['차기 이월금',won(R.close)]],[5,5],[1])]],['수입',[T(['항목','금액(원)','비율'],rows(R.IG,R.inc),[5,4,2],[1,2])]],['지출',[T(['항목','금액(원)','비율'],rows(R.EG,R.exp).concat(b===null?[]:[['잔액',won(b),''],['총계 (지출 + 잔액)',won(R.exp+b),'']]),[5,4,2],[1,2])]]],`${R.y}년 ${R.m1}월 ~ ${R.m2}월`]};
 
 // 엑셀(xlsx) 만들기: 외부 라이브러리 없이 무압축 zip으로 묶는다
 const CT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
