@@ -845,7 +845,7 @@ tbody th,.date{white-space:nowrap}
     const f = $('fin');
     f.addEventListener('load', () => { const b = f.contentDocument.body; new f.contentWindow.ResizeObserver(() => { f.style.height = Math.ceil(b.offsetHeight) + 'px'; }).observe(b); });
   }
-  // PPT용 이미지: 보고 있는 페이지의 내용을 큰 글씨 그림으로 만들어 서버가 정해 둔 메일로 보냅니다
+  // PPT용 이미지: 보고 있는 페이지의 내용을 큰 글씨 그림으로 만들어 서버가 정해 둔 메일과 텔레그램으로 보냅니다
   const NOWPAGE = () => orgPage() || (document.querySelector('nav [aria-current]') || {dataset:{}}).dataset.go;
   const tb = (head, rows, w, right) => ({table:{head, rows, w, right}});
   const DECK = {
@@ -870,6 +870,7 @@ tbody th,.date{white-space:nowrap}
     },
     money: simple => $('fin').contentWindow.pptDeck(simple)
   };
+  const way = () => D && D.mail > 1 ? '메일과 텔레그램으로' : '메일로';
   let pptBusy = false;
   const b64 = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(b); });
   async function pptMake(){
@@ -878,12 +879,12 @@ tbody th,.date{white-space:nowrap}
     if(!d || !d[1].length) return alert(k === 'money' ? '재정노트에 자료를 먼저 불러와 주세요.' : '이 페이지에는 이미지로 만들 내용이 없습니다.');
     pptBusy = true;
     const g = document.createElement('dialog'), urls = []; g.id = 'ppt'; g.setAttribute('aria-labelledby', 'ppt-t');
-    g.innerHTML = '<h3 id="ppt-t">PPT용 이미지</h3><p id="ppt-say" role="status">이미지를 만드는 중…</p><div id="ppt-pics"></div><p class="row"><button type="button" class="btn go" data-ppt="1" hidden>간단히 (큰 항목만)</button><button type="button" class="btn" data-ppt="" hidden>전체 (세부 항목까지)</button><button type="button" class="btn" id="ppt-down" hidden>내려받기</button><button type="button" class="btn go" id="ppt-send" hidden>메일로 다시 보내기</button><button type="button" class="btn" id="ppt-x">닫기</button></p>';
+    g.innerHTML = '<h3 id="ppt-t">PPT용 이미지</h3><p id="ppt-say" role="status">이미지를 만드는 중…</p><div id="ppt-pics"></div><p class="row"><button type="button" class="btn go" data-ppt="1" hidden>간단히 (큰 항목만)</button><button type="button" class="btn" data-ppt="" hidden>전체 (세부 항목까지)</button><button type="button" class="btn" id="ppt-down" hidden>내려받기</button><button type="button" class="btn go" id="ppt-send" hidden>다시 보내기</button><button type="button" class="btn" id="ppt-x">닫기</button></p>';
     const tell = t => { g.querySelector('#ppt-say').textContent = t; }, el = id => g.querySelector('#' + id);
     g.addEventListener('close', () => { urls.forEach(u => URL.revokeObjectURL(u)); g.remove(); }); el('ppt-x').onclick = () => g.close();
     $('site').append(g); g.showModal();
     if(k === 'money'){   // 재정노트는 먼저 전체와 간단히 가운데 고릅니다
-      const two = g.querySelectorAll('[data-ppt]'); two.forEach(b => { b.hidden = false; }); tell('재정노트를 어떻게 만들까요?' + (D.mail ? ' 고르면 바로 메일로 보냅니다.' : ''));
+      const two = g.querySelectorAll('[data-ppt]'); two.forEach(b => { b.hidden = false; }); tell('재정노트를 어떻게 만들까요?' + (D.mail ? ` 고르면 바로 ${way()} 보냅니다.` : ''));
       const v = await new Promise(ok => { two.forEach(b => { b.onclick = () => ok(b.dataset.ppt); }); g.addEventListener('close', () => ok(null)); });
       if(v === null || D !== my){ pptBusy = false; return; }
       two.forEach(b => { b.hidden = true; }); tell('이미지를 만드는 중…'); d = DECK.money(!!v);
@@ -894,23 +895,26 @@ tbody th,.date{white-space:nowrap}
       const name = i => `${d[0].replace(/[\\/:*?"<>|]/g, ' ').slice(0, 40)}_${String(i + 1).padStart(2, '0')}.png`;
       pics.forEach((b, i) => { const u = URL.createObjectURL(b); urls.push(u); const im = new Image(); im.src = u; im.alt = `${i + 1}쪽`; el('ppt-pics').append(im); });
       el('ppt-down').hidden = false; el('ppt-down').onclick = async () => { for(let i = 0; i < pics.length; i++){ const a = document.createElement('a'); a.href = urls[i]; a.download = name(i); a.click(); await new Promise(r => setTimeout(r, 350)); } };
-      const send = async () => {
+      const parts = [], rest = []; let size = 0;   // 메일 한 통에 붙일 수 있는 크기를 넘지 않게 나눕니다
+      pics.forEach((b, i) => { if(!parts.length || size + b.size > 12e6 || parts[parts.length - 1].length >= 25){ parts.push([]); size = 0; } parts[parts.length - 1].push(i); size += b.size; });
+      const send = async () => {   // rest[n]: 그 묶음을 아직 못 받은 곳. 다시 보낼 때 이미 간 곳에는 또 보내지 않습니다
         el('ppt-send').hidden = true;
-        const parts = []; let size = 0;   // 메일 한 통에 붙일 수 있는 크기를 넘지 않게 나눕니다
-        pics.forEach((b, i) => { if(!parts.length || size + b.size > 12e6 || parts[parts.length - 1].length >= 25){ parts.push([]); size = 0; } parts[parts.length - 1].push(i); size += b.size; });
-        try {
-          for(let n = 0; n < parts.length; n++){
-            tell(`${pics.length}장을 메일로 보내는 중…${parts.length > 1 ? ` (${n + 1}/${parts.length}통)` : ''}`);
+        let bad = '';
+        for(let n = 0; n < parts.length; n++){
+          if(rest[n] && !rest[n].length) continue;
+          tell(`${pics.length}장을 ${way()} 보내는 중…${parts.length > 1 ? ` (${n + 1}/${parts.length})` : ''}`);
+          try {
             const files = await Promise.all(parts[n].map(async i => ({name:name(i), data:await b64(pics[i])})));
             if(D !== my) return;
-            const out = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, mail: {title: d[0] + (parts.length > 1 ? ` (${n + 1}/${parts.length})` : ''), files}})}).then(r => r.json());
-            if(!out || !out.ok) throw Error(out && out.error || '');
-          }
-          tell(`이미지 ${pics.length}장을 메일로 보냈습니다.`);
-        } catch(e) { tell(/[가-힣]/.test(e.message) ? e.message : '메일로 보내지 못했습니다. 잠시 후 다시 보내거나 내려받아 주세요.'); el('ppt-send').hidden = false; }
+            const out = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, mail: {title: d[0] + (parts.length > 1 ? ` (${n + 1}/${parts.length})` : ''), files, only: rest[n]}})}).then(r => r.json());
+            if(out && out.ok) rest[n] = []; else { if(out && out.left) rest[n] = out.left; bad = out && out.error || '보내지 못했습니다.'; if(rest[n] && rest[n].length === 1) bad += rest[n][0] === 'mail' ? ' 텔레그램으로는 보냈습니다.' : ' 메일로는 보냈습니다.'; }
+          } catch(e) { bad = '보냈는지 확인하지 못했습니다. 메일과 텔레그램을 먼저 보시고, 안 왔으면 다시 보내 주세요.'; }
+        }
+        if(D !== my) return;
+        tell(bad || `이미지 ${pics.length}장을 ${way()} 보냈습니다.`); el('ppt-send').hidden = !bad;
       };
       el('ppt-send').onclick = send;
-      if(D.mail && !window.PREVIEW) await send(); else tell(`이미지 ${pics.length}장을 만들었습니다. 메일은 서버 코드를 새로 배포한 뒤부터 갑니다. 지금은 내려받아 쓰세요.`);
+      if(D.mail && !window.PREVIEW) await send(); else tell(`이미지 ${pics.length}장을 만들었습니다. 메일과 텔레그램은 서버 코드를 새로 배포한 뒤부터 갑니다. 지금은 내려받아 쓰세요.`);
     } catch(e) { tell('이미지를 만들지 못했습니다. 닫고 다시 눌러 주세요.'); } finally { pptBusy = false; }
   }
   document.addEventListener('click', e => { if(e.target.closest('#ppt-go')) pptMake(); });
