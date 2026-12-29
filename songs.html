@@ -27,12 +27,13 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
 .grp{margin-top:22px}.grp h3{padding-bottom:2px;border-bottom:4px solid var(--pink)}.grp h3 small{color:var(--muted);font-size:.95rem}
 .grp ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.grp li{break-inside:avoid;border-bottom:2px dotted var(--line)}
 .grp li button{display:flex;gap:10px;align-items:center;width:100%;min-height:48px;padding:4px 6px;border:0;background:none;text-align:left;cursor:pointer}.grp li button:hover{background:var(--soft)}
+.grp li{display:flex;align-items:center}.grp li button.star{flex:none;width:48px;justify-content:center;font-size:1.5rem;line-height:1;color:#8a8fa3}.grp li button.star[aria-pressed=true]{color:#e09a00}.wk{list-style:none;margin:0;padding:0}.wk .tools{display:flex;gap:6px;flex:none}.wk .tools .btn{width:auto;min-width:44px;justify-content:center;padding:4px 10px;border:2px solid var(--ink);background:#fff}.wk .tools .btn:disabled{opacity:.3}@media(max-width:640px){.wk li{flex-wrap:wrap;padding-bottom:8px}.wk .tools{margin-left:auto}}
 .grp li b{flex:1;min-width:0;font-weight:700}.key{flex:none;padding:1px 10px;border-radius:999px;background:var(--soft);font-weight:700;font-size:.95rem}.grp small{color:var(--muted)}
 #pages,#vpages{margin-top:14px;overflow-x:auto}#pages svg.pg,#vpages svg.pg{display:block;width:100%;max-width:900px;height:auto;margin:0 auto 14px;border:1px solid var(--line);background:#fff;box-shadow:0 2px 8px #1f2b5222}
 [data-c]{cursor:pointer}[data-c]:hover rect.hit,[data-c]:focus rect.hit{fill:#ffd25766}.hard rect.hit{fill:#ffb27a40}
 #pop{position:absolute;scroll-margin:84px 0 12px;z-index:9;width:min(400px,calc(100% - 12px));padding:16px;border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:0 8px 0 #1f2b5233}
 #pop .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}#pop .pick .btn{padding:4px 2px}#pop .top{display:flex;justify-content:space-between;align-items:center}#pop svg{width:84px;height:96px}
-#p-size{min-width:1.6em;text-align:center;font-weight:700}#pop .inks{display:flex;justify-content:space-between;max-width:330px;align-items:center;margin-top:8px}.inks button{width:34px;height:34px;padding:0;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #b9c2dc;cursor:pointer}.inks button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}.inks label{width:36px;height:36px;border-radius:50%;background:conic-gradient(#e33,#ec3,#3b5,#3bd,#53d,#d3a,#e33);box-shadow:0 0 0 2px #b9c2dc}.inks input{width:100%;height:100%;opacity:0;cursor:pointer}.inks label:focus-within{box-shadow:0 0 0 4px var(--ink)}
+#p-size{min-width:1.6em;text-align:center;font-weight:700}#style{padding:12px 16px}#s-size{min-width:1.6em;text-align:center;font-weight:700}#s-inks{display:flex;gap:9px;align-items:center}#s-see{min-width:70px;font-weight:700;line-height:1.2}#pop .inks{display:flex;justify-content:space-between;max-width:330px;align-items:center;margin-top:8px}.inks button{width:34px;height:34px;padding:0;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #b9c2dc;cursor:pointer}.inks button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}.inks label{width:36px;height:36px;border-radius:50%;background:conic-gradient(#e33,#ec3,#3b5,#3bd,#53d,#d3a,#e33);box-shadow:0 0 0 2px #b9c2dc}.inks input{width:100%;height:100%;opacity:0;cursor:pointer}.inks label:focus-within{box-shadow:0 0 0 4px var(--ink)}
 #pop label.all{display:flex;gap:8px;align-items:center;min-height:44px}#pop input[type=checkbox]{width:22px;height:22px}#pop input[type=text]{flex:1;min-width:0;width:100px}
 .ctl label{display:flex;gap:8px;align-items:center;font-weight:700}
 #say{min-height:1.6em}#zoom{min-width:3.4em;text-align:center;font-weight:700}
@@ -49,8 +50,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
 <body>
 <div id="board">
   <div class="row"><button type="button" class="btn go" id="pick">🖼 악보 그림 올리기</button><input type="file" id="up" accept="image/*" multiple tabindex="-1" aria-hidden="true"><input type="search" id="find" placeholder="제목으로 찾기" aria-label="악보 찾기"></div>
-  <div class="row"><button type="button" class="btn" data-by="abc" aria-pressed="true">가나다순</button><button type="button" class="btn" data-by="key" aria-pressed="false">코드별</button><span class="note" id="cnt"></span></div>
-  <p class="note">jpg, png 그림 악보를 올리면 바로 크게 열립니다. 그 위에 코드를 고쳐 붙이고 저장하세요. 그림을 여러 장 고르면 한 곡의 1쪽, 2쪽으로 묶습니다.</p><p id="bsay" role="status"></p><div id="list"></div>
+  <div class="row"><button type="button" class="btn" data-by="abc" aria-pressed="true">가나다순</button><button type="button" class="btn" data-by="key" aria-pressed="false">코드별</button><button type="button" class="btn" data-by="week" aria-pressed="false">⭐ 이주의 찬양 <span id="wcnt"></span></button><span class="note" id="cnt"></span></div>
+  <p class="note">jpg, png 그림 악보를 올리면 바로 크게 열립니다. 그 위에 코드를 고쳐 붙이고 저장하세요. 그림을 여러 장 고르면 한 곡의 1쪽, 2쪽으로 묶습니다. 곡 옆의 ☆을 누르면 ‘이주의 찬양’에 모입니다.</p><p id="bsay" role="status"></p><div id="list"></div>
 </div>
 <div id="sheet" hidden>
   <div class="row"><button type="button" class="btn" id="back">← 악보 목록</button><button type="button" class="btn go" id="look">👀 미리보기 · 인쇄 · 내려받기</button><button type="button" class="btn t" data-dl="txt">⬇ 글파일</button></div>
@@ -60,7 +61,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
     <div class="row" id="b-keys"><button type="button" class="btn" data-h="D"><b>↓</b> 다운</button><button type="button" class="btn" data-h="U"><b>↑</b> 업</button><button type="button" class="btn" data-h=">"><b>&gt;</b> 세게</button><button type="button" class="btn" data-h="X"><b>✕</b> 뮤트</button><button type="button" class="btn" data-h="."><b>·</b> 쉼</button><button type="button" class="btn" data-h="back">⌫ 하나 지우기</button><button type="button" class="btn" data-h="clear">모두 지우기</button></div></div></div>
   <div class="row ctl t"><label>노래 높이<select id="sound"></select></label><label>잡는 코드<select id="shape"></select></label></div>
   <div class="row"><button type="button" class="btn t" id="easy">🎸 쉬운 코드로</button><button type="button" class="btn" id="undo">↶ 되돌리기</button><button type="button" class="btn" id="first">처음 악보로</button><button type="button" class="btn t" id="text">글로 고치기</button><button type="button" class="btn" id="zout" aria-label="작게">➖</button><output id="zoom">100%</output><button type="button" class="btn" id="zin" aria-label="크게">➕</button><button type="button" class="btn" id="del">지우기</button></div>
-  <p id="say" role="status"></p><p class="note g"><b>코드 붙이기:</b> 악보의 원래 코드를 누르면 그 자리에 새 코드를 붙입니다. 마우스로 네모를 그리면 그 크기만큼 가리고 붙입니다. 붙인 코드는 끌어서 옮기고, 누르면 글자, 색깔, 크기를 고치거나 뗄 수 있습니다.</p><p class="note t">코드를 누르면 바꿀 수 있습니다. 주황색은 손가락을 눕혀 잡는 어려운 코드입니다(인쇄에는 색이 나오지 않습니다).</p>
+  <p id="say" role="status"></p><div class="panel g" id="style"><div class="row"><b>붙일 글자</b><span class="row" role="group" aria-label="붙일 글자 크기">크기<button type="button" class="btn" data-sz="-1" aria-label="작게">−</button><output id="s-size"></output><button type="button" class="btn" data-sz="1" aria-label="크게">+</button></span><span class="inks" id="s-inks" role="group" aria-label="붙일 글자 색깔"></span><span id="s-see"></span></div><div class="row"><button type="button" class="btn" id="s-all">이미 붙인 코드도 모두 이 색깔과 크기로</button></div></div><p class="note g"><b>코드 붙이기:</b> 악보의 원래 코드를 누르면 그 자리에 새 코드를 붙입니다. 마우스로 네모를 그리면 그 크기만큼 가리고 붙입니다. 붙인 코드는 끌어서 옮기고, 누르면 글자, 색깔, 크기를 고치거나 뗄 수 있습니다.</p><p class="note t">코드를 누르면 바꿀 수 있습니다. 주황색은 손가락을 눕혀 잡는 어려운 코드입니다(인쇄에는 색이 나오지 않습니다).</p>
   <div class="panel" id="text-box" hidden><textarea id="text-t" aria-label="악보 글 고치기"></textarea><div class="row" style="margin-top:10px"><button type="button" class="btn go" id="text-ok">고친 글 넣기</button><button type="button" class="btn" id="text-no">닫기</button></div></div>
   <div id="pages"></div>
 </div>
@@ -225,21 +226,37 @@ function staff(a, toks){
 /* ---------- 저장: 부모 화면이 비밀번호와 함께 서버로 보냅니다 ---------- */
 const ask = q => parent.songAsk(q);
 const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9), stamp = () => new Date().toISOString() + Math.random().toString(36).slice(2, 6);
-let list = [], loaded = false, by = 'abc', cur = null, now = null;   // cur {id, body, bases, undo, dirty, busy, timer}
+let week = [], list = [], loaded = false, by = 'abc', cur = null, now = null;   // cur {id, body, bases, undo, dirty, busy, timer}
 const tell = (id, t, bad) => { $(id).textContent = t; $(id).className = bad ? 'err' : ''; };
 const ord = (a, b) => a.title.localeCompare(b.title, 'ko', {numeric:true});
 const CHO = 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ';
 const headOf = t => { const c = t.trim().charCodeAt(0); return c >= 44032 && c <= 55203 ? CHO[Math.floor((c - 44032) / 588)] : /[A-Za-z]/.test(t.trim()[0] || '') ? 'A~Z' : /\d/.test(t.trim()[0] || '') ? '0~9' : '그 밖'; };
 const HO = [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ', 'A~Z', '0~9', '그 밖'], KO = ['G','C','D','A','E','F','Bb','Eb','Ab','Db','F#','B','Em','Am','Dm','Bm'];
+// 이주의 찬양: 번호만 차례대로 모아 둡니다. 악보는 그대로 게시판에 있습니다
+const weekly = () => week.map(id => list.find(x => x.id === id)).filter(Boolean);
+let weekBusy = false;
+async function setWeek(ids, msg){
+  if(weekBusy) return; weekBusy = true; const old = week; week = ids; paint(); tell('bsay', '저장하는 중…');
+  const o = await ask({op:'week', ids, base:old}); weekBusy = false; if(!o.ok) week = o.week || old; paint(); tell('bsay', o.ok ? msg : o.error || '저장하지 못했습니다.', !o.ok);
+}
+function paintWeek(){
+  const a = weekly(); $('list').innerHTML = !loaded ? '' : a.length ? `<div class="grp"><h3>이주의 찬양 <small>${a.length}곡</small></h3><ol class="wk">${a.map((x, i) => `<li><button type="button" data-id="${esc(x.id)}"><b>${i + 1}. ${esc(x.title)}</b><span class="key">${esc(x.key || '-')}</span><small>${x.capo ? '카포 ' + x.capo : ''}</small></button><span class="tools"><button type="button" class="btn" data-w="up" data-k="${esc(x.id)}" aria-label="${esc(x.title)} 위로"${i ? '' : ' disabled'}>▲</button><button type="button" class="btn" data-w="down" data-k="${esc(x.id)}" aria-label="${esc(x.title)} 아래로"${i < a.length - 1 ? '' : ' disabled'}>▼</button><button type="button" class="btn" data-w="out" data-k="${esc(x.id)}" aria-label="${esc(x.title)} 이주의 찬양에서 빼기">빼기</button></span></li>`).join('')}</ol></div><div class="row" style="margin-top:16px"><button type="button" class="btn" data-w="clear">🗑 지우기 (모두 비우기)</button></div>` : '<p class="panel">아직 고른 찬양이 없습니다. ‘가나다순’이나 ‘코드별’ 목록에서 곡 옆의 <b>☆</b>을 누르면 여기에 모입니다.</p>';
+}
+function weekTap(b){
+  const id = b.dataset.k, w = weekly().map(x => x.id), i = w.indexOf(id), t = (list.find(x => x.id === id) || {}).title;
+  if(b.dataset.w === 'clear') return confirm('이주의 찬양을 모두 비울까요?\n악보는 게시판에 그대로 남습니다.') && setWeek([], '이주의 찬양을 비웠습니다. 악보는 그대로 있습니다.');
+  if(b.dataset.w === 'up' || b.dataset.w === 'down'){ const j = i + (b.dataset.w === 'up' ? -1 : 1); if(i < 0 || j < 0 || j >= w.length) return; [w[i], w[j]] = [w[j], w[i]]; return setWeek(w, '순서를 바꿨습니다.'); }
+  if(i >= 0) return setWeek(w.filter(x => x !== id), `‘${t}’을(를) 이주의 찬양에서 뺐습니다.`); if(w.length >= 40) return tell('bsay', '이주의 찬양은 40곡까지 모을 수 있습니다.', true); setWeek(w.concat(id), `‘${t}’을(를) 이주의 찬양에 넣었습니다.`);
+}
 function paint(){
   const q = $('find').value.trim().toLowerCase().replace(/\s/g, ''), a = list.filter(x => !q || x.title.toLowerCase().replace(/\s/g, '').includes(q)).sort(ord), G = {};
   for(const x of a) (G[by === 'abc' ? headOf(x.title) : x.key || '조 없음'] ||= []).push(x);
   const O = by === 'abc' ? HO : KO, rank = k => { const i = O.indexOf(k); return i < 0 ? 99 : i; }, ks = Object.keys(G).sort((x, y) => rank(x) - rank(y) || x.localeCompare(y));
   $('cnt').textContent = loaded ? `모두 ${list.length}곡` : '악보를 가져오는 중…';
-  document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === by));
-  $('list').innerHTML = ks.length ? `<div class="jump" role="group" aria-label="목차">${ks.map((k, i) => `<button type="button" data-j="${i}">${esc(k)} <small>${G[k].length}</small></button>`).join('')}</div>${ks.map((k, i) => `<div class="grp" id="g${i}"><h3>${esc(k)}${by === 'key' && k !== '조 없음' ? ' 코드' : ''} <small>${G[k].length}곡</small></h3><ul>${G[k].map(x => `<li><button type="button" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><span class="key">${esc(x.key || '-')}</span><small>${x.orig === '그림' ? '🖼 ' : ''}${x.capo ? '카포 ' + x.capo : ''}</small></button></li>`).join('')}</ul></div>`).join('')}` : loaded ? `<p class="panel">${q ? '찾는 악보가 없습니다.' : '아직 올린 악보가 없습니다. 악보 그림을 올려 주세요.'}</p>` : '';
+  document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === by)); $('wcnt').textContent = weekly().length || ''; $('find').hidden = by === 'week'; if(by === 'week') return paintWeek();
+  $('list').innerHTML = ks.length ? `<div class="jump" role="group" aria-label="목차">${ks.map((k, i) => `<button type="button" data-j="${i}">${esc(k)} <small>${G[k].length}</small></button>`).join('')}</div>${ks.map((k, i) => `<div class="grp" id="g${i}"><h3>${esc(k)}${by === 'key' && k !== '조 없음' ? ' 코드' : ''} <small>${G[k].length}곡</small></h3><ul>${G[k].map(x => `<li><button type="button" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><span class="key">${esc(x.key || '-')}</span><small>${x.orig === '그림' ? '🖼 ' : ''}${x.capo ? '카포 ' + x.capo : ''}</small></button><button type="button" class="star" data-w="pick" data-k="${esc(x.id)}" aria-pressed="${week.includes(x.id)}" aria-label="${esc(x.title)} 이주의 찬양" title="이주의 찬양에 ${week.includes(x.id) ? '들어 있음' : '넣기'}">${week.includes(x.id) ? '★' : '☆'}</button></li>`).join('')}</ul></div>`).join('')}` : loaded ? `<p class="panel">${q ? '찾는 악보가 없습니다.' : '아직 올린 악보가 없습니다. 악보 그림을 올려 주세요.'}</p>` : '';
 }
-const load = () => ask({op:'list'}).then(o => { if(!o.ok) return tell('bsay', o.error || '악보 목록을 가져오지 못했습니다.', true); list = o.list; loaded = true; paint(); });
+const load = () => ask({op:'list'}).then(o => { if(!o.ok) return tell('bsay', o.error || '악보 목록을 가져오지 못했습니다.', true); list = o.list; week = o.week || []; loaded = true; paint(); });
 const put = (id, body, bases, first) => { const m = meta(body), st = stamp(); return ask(Object.assign({op:'save', id, body, base:bases, stamp:st, first}, m)).then(o => { if(o.ok){ list = list.filter(x => x.id !== id).concat(Object.assign({id, updated:st}, m)); } return Object.assign({st}, o); }); };
 // 올리기: 파일 하나에 여러 곡이면 ===== 줄로 나눕니다
 $('up').onchange = e => { const f = [...e.target.files]; e.target.value = ''; files(f); };
@@ -299,6 +316,7 @@ function drawPic(J){
   const page = (id, i, src, top) => { const f = fit(pics[id]), H = top && i === 0 ? headG(J) : null, k = H ? Math.min(1, (PH - 10 - H.h) / (f.y + f.h)) : 1, body = `<image x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" href="${src}"/><g class="marks">${J.marks.map((m, n) => m.p === i ? markG(m, n) : '').join('')}</g>`; return `<svg xmlns="http://www.w3.org/2000/svg" class="pg" data-pg="${i}" viewBox="0 0 ${PW} ${PH}" width="${PW}" height="${PH}"><rect width="${PW}" height="${PH}" fill="#fff"/>${H ? `<g transform="translate(${((PW - PW * k) / 2).toFixed(2)} ${H.h}) scale(${k.toFixed(4)})">${body}</g>${H.g}` : body}</svg>`; };
   return {pic:J, P:{h:{}, toks:[]}, html:() => J.pics.map((id, i) => page(id, i, pics[id].url)), get svgs(){ return J.pics.map((id, i) => page(id, i, 'data:image/jpeg;base64,' + pics[id].data, true)); }};
 }
+const inkRow = id => INKS.map(([n, c]) => `<button type="button" data-ink="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('') + `<label title="다른 색 고르기"><input type="color" id="${id}" aria-label="다른 색 고르기"></label>`;
 const last = {s:17, h:22, w:30, c:'#111111'};   // 마지막에 쓴 코드 크기와 색을 이어서 씁니다
 const setPic = (f, msg) => { const J = picOf(cur.body); f(J); change(JSON.stringify(J), msg); };
 const spot = (svg, e) => { const r = svg.getBoundingClientRect(); return {x:(e.clientX - r.left) * PW / r.width, y:(e.clientY - r.top) * PH / r.height}; };
@@ -328,22 +346,33 @@ $('pages').addEventListener('click', e => {
   if(g) return stick(svg, Object.assign({}, now.pic.marks[g.dataset.m]), Number(g.dataset.m));
   const a = spot(svg, e); stick(svg, {p:Number(svg.dataset.pg), x:R1(a.x - last.w / 2), y:R1(a.y - last.h / 2), w:last.w, h:last.h, s:last.s, t:'', c:last.c}, -1);
 });
+// 누른 곳을 가리지 않게 아래, 위, 옆 가운데 보이는 자리에 창을 놓습니다. 보이는 자리가 없으면 false
+function place(p, r){
+  const f = window.frameElement ? window.frameElement.getBoundingClientRect().top : 0, top = Math.max(6, 78 - f), end = Math.min(document.body.offsetHeight - 14, parent.innerHeight - f - 12), W = document.documentElement.clientWidth, w = p.offsetWidth, h = p.offsetHeight, X = Math.max(6, Math.min(r.left, W - w - 6)), put = (x, y) => { p.style.left = x + 'px'; p.style.top = y + scrollY + 'px'; };
+  if(r.bottom + 10 + h <= end){ put(X, r.bottom + 10); return true; } if(r.top - 16 - h >= top){ put(X, r.top - 16 - h); return true; }
+  const x = r.right + 16 + w <= W - 6 ? r.right + 16 : r.left - 16 - w >= 6 ? r.left - 16 - w : -1; if(x >= 0 && end - top >= h){ put(x, Math.max(top, Math.min(r.top - 60, end - h))); return true; }
+  const low = document.body.offsetHeight - h - 14; put(X, r.bottom + 10 <= low ? r.bottom + 10 : Math.max(0, r.top - h - 16)); return false;
+}
 // 붙일 코드를 고르는 작은 창. i 가 -1 이면 새로 붙이는 것
 function stick(svg, m, i){
   closePop(); const layer = svg.querySelector('.marks'), old = i < 0 ? null : layer.querySelector(`[data-m="${i}"]`), hold = document.createElementNS('http://www.w3.org/2000/svg', 'g'); hold.id = 'hold'; if(old) old.style.display = 'none'; layer.append(hold);
   const k = keyOf(now.pic.key) || {pc:7, minor:false}, I = k.minor ? k.pc + 3 : k.pc, f = flatKey(keyName(k.pc, k.minor)), N = (d, q) => nameOf(I + d, f) + q, used = {}; now.pic.marks.forEach(x => { if(isCh(x.t)) used[x.t] = (used[x.t] || 0) + 1; });
   const all = [...new Set(Object.keys(used).sort((a, b) => used[b] - used[a]).slice(0, 8).concat([N(0,''), N(5,''), N(7,''), N(9,'m'), N(2,'m'), N(4,'m'), N(7,'7'), 'D/F#', 'G/B', 'Em7', 'Cadd9', 'Am7']))].slice(0, 16);
   const p = document.createElement('div'); p.id = 'pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '코드 붙이기');
-  p.innerHTML = `<div class="top"><h3>${i < 0 ? '붙일 코드' : '코드 고치기'}</h3><span class="row" role="group" aria-label="글자 크기">크기<button type="button" class="btn" data-z="-1" aria-label="글자 작게">−</button><output id="p-size"></output><button type="button" class="btn" data-z="1" aria-label="글자 크게">+</button></span></div><div class="inks" role="group" aria-label="글자 색깔">${INKS.map(([n, c]) => `<button type="button" data-ink="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('')}<label title="다른 색 고르기"><input type="color" id="p-ink" aria-label="다른 색 고르기"></label></div><div class="pick">${all.map(c => `<button type="button" class="btn" data-p="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="row"><input type="text" id="p-in" maxlength="30" value="${esc(m.t)}" placeholder="직접 쓰기 (예: Am7)" aria-label="붙일 글자" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="p-ok">${i < 0 ? '붙이기' : '바꾸기'}</button></div><div class="row"><button type="button" class="btn" id="p-hide">가리기만</button>${i < 0 ? '' : '<button type="button" class="btn" id="p-del">🗑 떼기</button>'}<button type="button" class="btn" id="p-no">닫기</button></div>`;
+  p.innerHTML = `<div class="top"><h3>${i < 0 ? '붙일 코드' : '코드 고치기'}</h3><span class="row" role="group" aria-label="글자 크기">크기<button type="button" class="btn" data-z="-1" aria-label="글자 작게">−</button><output id="p-size"></output><button type="button" class="btn" data-z="1" aria-label="글자 크게">+</button></span></div><div class="inks" role="group" aria-label="글자 색깔">${inkRow('p-ink')}</div><div class="pick">${all.map(c => `<button type="button" class="btn" data-p="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="row"><input type="text" id="p-in" maxlength="30" value="${esc(m.t)}" placeholder="직접 쓰기 (예: Am7)" aria-label="붙일 글자" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="p-ok">${i < 0 ? '붙이기' : '바꾸기'}</button></div><div class="row"><button type="button" class="btn" id="p-hide">가리기만</button>${i < 0 ? '' : '<button type="button" class="btn" id="p-del">🗑 떼기</button>'}<button type="button" class="btn" id="p-no">닫기</button></div>`;
   const show = () => { const c = inkOf(m.c); hold.innerHTML = markG(m, -1, true); $('p-size').textContent = Math.round(m.s); $('p-ink').value = c; p.querySelectorAll('[data-ink]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ink === c)); $('p-in').style.color = c; };
-  const done = t => { m.t = t; Object.assign(last, {c:inkOf(m.c), s:m.s, h:m.h, w:Math.min(m.w, 60)}); setPic(J => { if(i < 0) J.marks.push(m); else J.marks[i] = m; }, t ? `${t} 붙였습니다.` : '가렸습니다.'); };
-  document.body.append(p); show(); const r = hold.getBoundingClientRect(), W = document.documentElement.clientWidth, y = r.bottom + scrollY + 10, low = document.body.offsetHeight - p.offsetHeight - 14;
-  p.style.left = Math.max(6, Math.min(r.left, W - p.offsetWidth - 6)) + 'px'; p.style.top = Math.max(0, y > low ? Math.min(low, r.top + scrollY - p.offsetHeight - 16) : y) + 'px';
+  const done = t => { closePop(); m.t = t; Object.assign(last, {c:inkOf(m.c), s:m.s, h:m.h, w:Math.min(m.w, 60)}); setPic(J => { if(i < 0) J.marks.push(m); else J.marks[i] = m; }, t ? `${t} 붙였습니다.` : '가렸습니다.'); };
+  document.body.append(p); show(); const seen = place(p, hold.getBoundingClientRect());
   p.onclick = e => { const b = e.target.closest('button'); if(!b) return; if(b.dataset.p) done(b.dataset.p); else if(b.dataset.z){ const s = Math.max(8, Math.min(60, Math.round(m.s) + 2 * Number(b.dataset.z))); m.h = R1(m.h * s / m.s); m.s = s; show(); } else if(b.dataset.ink){ m.c = b.dataset.ink; show(); } else if(b.id === 'p-ok'){ const t = $('p-in').value.trim(); if(t) done(t); else $('p-in').focus(); } else if(b.id === 'p-hide') done(''); else if(b.id === 'p-del') setPic(J => { J.marks.splice(i, 1); }, '붙인 것을 뗐습니다.'); else closePop(); };
   $('p-ink').oninput = e => { m.c = e.target.value; show(); };
   $('p-in').oninput = e => { m.t = e.target.value.trim(); show(); }; $('p-in').onkeydown = e => { if(e.key === 'Enter') $('p-ok').click(); };
-  if(matchMedia('(hover:hover)').matches) $('p-in').focus({preventScroll:true}); p.scrollIntoView({block:'nearest'});
+  if(matchMedia('(hover:hover)').matches) $('p-in').focus({preventScroll:true}); if(!seen) p.scrollIntoView({block:'nearest'});
 }
+$('s-inks').innerHTML = inkRow('s-ink');
+const grow = (m, s) => { s = Math.max(8, Math.min(60, Math.round(s))); m.h = R1(m.h * s / m.s); m.s = s; };
+const styleView = () => { $('s-size').textContent = Math.round(last.s); $('s-ink').value = last.c; $('s-see').textContent = 'Am7'; $('s-see').style.cssText = `color:${last.c};font-size:${Math.min(40, last.s * 1.13)}px`; $('s-inks').querySelectorAll('[data-ink]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ink === last.c)); $('s-all').disabled = !(now.pic && now.pic.marks.length); };
+$('style').onclick = e => { const b = e.target.closest('button'); if(!b) return; closePop(); if(b.dataset.ink) last.c = b.dataset.ink; else if(b.dataset.sz) grow(last, Math.round(last.s) + 2 * Number(b.dataset.sz)); else if(b.id === 's-all') return setPic(J => { J.marks.forEach(m => { if(m.t){ m.c = last.c; grow(m, last.s); } }); }, '붙인 코드를 모두 바꿨습니다.'); styleView(); };
+$('s-ink').oninput = e => { last.c = e.target.value; styleView(); };
 $('i-key').innerHTML = '<option value="">고르기</option>' + ['G','C','D','A','E','F','Bb','Eb','Ab','Db','F#','B','Em','Am','Dm','Bm','F#m','C#m','Gm','Cm','Fm'].map(k => `<option>${k}</option>`).join('');
 $('i-capo').innerHTML = [...Array(12).keys()].map(n => `<option value="${n}">${n ? n + '칸' : '없음'}</option>`).join('');
 for(const [el, k] of [['i-title', 'title'], ['i-key', 'key'], ['i-capo', 'capo']]) $(el).onchange = e => { const v = e.target.value.trim(); if(k === 'title' && !v) return view(); setPic(J => { J[k] = k === 'capo' ? Number(v) : v; }, ''); };
@@ -388,7 +417,7 @@ const sizeIt = () => document.querySelectorAll('#pages svg.pg').forEach(v => { v
 function view(){
   closePop(); const J = picOf(cur.body); $('sheet').classList.toggle('pic', !!J); now = J ? drawPic(J) : draw(cur.body);
   const old = document.querySelectorAll('#pages svg.pg'); if(J && $('pages').dataset.is === cur.id && old.length === J.pics.length) old.forEach((v, i) => { v.querySelector('.marks').innerHTML = J.marks.map((m, k) => m.p === i ? markG(m, k) : '').join(''); }); else { $('pages').innerHTML = (J ? now.html() : now.svgs).join(''); sizeIt(); } $('pages').dataset.is = J ? cur.id : '';
-  if(J){ $('i-title').value = J.title; $('i-key').value = J.key; $('i-capo').value = J.capo; beatView(J); } $('undo').disabled = !cur.undo.length; $('first').disabled = cur.body === cur.first;
+  if(J){ $('i-title').value = J.title; $('i-key').value = J.key; $('i-capo').value = J.capo; beatView(J); styleView(); } $('undo').disabled = !cur.undo.length; $('first').disabled = cur.body === cur.first;
   const k = keyOf(now.P.h['조']), cap = parseInt(now.P.h['카포']) || 0; $('sound').disabled = $('shape').disabled = !k; if(!k) return;
   const snd = (k.pc + cap) % 12; $('sound').innerHTML = [...Array(12).keys()].map(n => `<option value="${n}"${n === snd ? ' selected' : ''}>${keyName(n, k.minor)}</option>`).join('');
   const S = k.minor ? [4, 9, 2, 11] : [7, 0, 2, 9, 4]; if(!S.includes(k.pc)) S.push(k.pc);
@@ -402,7 +431,7 @@ function flush(){
   if(!c.dirty) return Promise.resolve(true);
   if(c.draft && !c.go) return Promise.resolve(false);   // 새 그림 악보는 ‘저장’을 눌러야 게시판에 들어갑니다
   c.go = false; c.dirty = false; const sent = c.body, J = picOf(sent);
-  return c.busy = (J ? sendPics(J) : Promise.resolve({ok:true})).then(o => o.ok ? put(c.id, sent, c.bases) : Object.assign({st:''}, o)).then(o => { c.busy = null; if(o.ok){ c.draft = false; c.bases = [o.st]; if(cur === c) tell('say', '저장했습니다.'); return true; } c.dirty = true; c.bases = c.bases.concat(o.st).slice(-20); if(cur === c) tell('say', o.error || '저장하지 못했습니다.', true); return false; });
+  return c.busy = (J ? sendPics(J) : Promise.resolve({ok:true})).then(o => o.ok ? put(c.id, sent, c.bases) : Object.assign({st:''}, o)).then(o => { c.busy = null; if(o.ok){ c.draft = false; c.bases = [o.st]; if(cur === c){ if(c.dirty) later(); else tell('say', '저장했습니다.'); } return true; } c.dirty = true; c.bases = c.bases.concat(o.st).slice(-20); if(cur === c) tell('say', o.error || '저장하지 못했습니다.', true); return false; });
 }
 window.songDirty = () => !!(cur && (cur.dirty || cur.busy)); window.songFlush = flush;
 window.addEventListener('beforeunload', e => { if(window.songDirty()){ flush(); e.preventDefault(); e.returnValue = ''; } });
@@ -459,7 +488,7 @@ async function down(kind){
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-c]'); if(g && cur) return pop(g);
   const b = e.target.closest('button'); if(!b) return;
-  if(b.dataset.by){ by = b.dataset.by; paint(); } else if(b.dataset.j) $('g' + b.dataset.j).scrollIntoView({behavior:'smooth', block:'start'}); else if(b.dataset.id) open(b.dataset.id); else if(b.dataset.dl) down(b.dataset.dl);
+  if(b.dataset.w) weekTap(b); else if(b.dataset.by){ by = b.dataset.by; paint(); } else if(b.dataset.j) $('g' + b.dataset.j).scrollIntoView({behavior:'smooth', block:'start'}); else if(b.dataset.id) open(b.dataset.id); else if(b.dataset.dl) down(b.dataset.dl);
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closePop(); const mk = e.target.closest && e.target.closest('.mk'); if(mk && cur && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); return stick(mk.closest('svg'), Object.assign({}, now.pic.marks[mk.dataset.m]), Number(mk.dataset.m)); } if(mk && cur && (e.key === 'Delete')) return setPic(J => { J.marks.splice(Number(mk.dataset.m), 1); }, '붙인 것을 뗐습니다.'); const g = e.target.closest && e.target.closest('[data-c]'); if(g && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pop(g); } });
 paint(); load();
