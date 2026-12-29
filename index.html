@@ -250,7 +250,17 @@ tbody th,.date{white-space:nowrap}
 .dot{display:inline-block;flex:none;width:.85em;height:.85em;margin-right:7px;border:1.5px solid rgba(31,43,82,.45);border-radius:50%;vertical-align:-.06em}.dot.red{background:#ff1626}.dot.yellow{background:#ffd600}.dot.green{background:#14b84a}.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:700}#mv .faith{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}#mv .faith .btn{flex-direction:column;gap:4px;padding:8px 4px;border-radius:18px;font-size:1.05rem}#mv .faith .dot{width:24px;height:24px;margin:0}#mv .faith [aria-pressed=true]{background:#fff3c4;box-shadow:inset 0 0 0 2px var(--ink)}
 .evp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.evc{padding:16px 20px;border:2px solid var(--line);border-top:8px solid var(--orange);border-radius:18px;background:#fff}.evc progress{width:100%;height:18px;margin:8px 0 2px;accent-color:#1c7d55}.evc ul{margin:0;padding:0;list-style:none}.evc li{padding:6px 0;border-top:2px dotted var(--line)}.evc li button{display:block;width:100%;min-height:32px;padding:0;border:0;background:none;text-align:left;font-weight:700;cursor:pointer}.evc small{color:var(--muted)}.evc .late{color:var(--red);font-weight:700}@media(max-width:760px){.evp{grid-template-columns:minmax(0,1fr)}}
 .rites p span{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}.rites [data-who],.leaders [data-who]{margin:0;padding:2px 8px}.leaders{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}.leaders [data-who]{font-weight:700}.names li small{color:var(--muted);margin-right:8px}
-.pptbar{display:flex;justify-content:flex-end;margin-bottom:-10px}.pptbar .btn{min-height:36px;padding:3px 14px;font-size:.95rem}#ppt{width:min(680px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink)}#ppt::backdrop{background:rgba(31,43,82,.55)}#ppt h3{margin:0;font-size:1.5rem}#ppt-say{margin:8px 0 14px;font-weight:700}#ppt-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ppt-pics img{display:block;width:100%;border:2px solid var(--line);border-radius:10px}#ppt .row{margin-top:16px}
+.pptbar{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:-10px}.pptbar .btn{min-height:36px;padding:3px 14px;font-size:.95rem}#memo{width:min(720px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);padding:0;border:3px solid var(--ink);border-radius:24px;background:#fffdf2;color:var(--ink);overflow:auto;overscroll-behavior:contain}#memo::backdrop,#memo-big::backdrop{background:rgba(31,43,82,.6)}
+.me-top{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--yellow);border-bottom:3px solid var(--ink)}.me-top h3{margin:0;font-size:1.5rem;outline:0}.me-top .btn{background:#fff}
+.me-in{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 18px 24px}.me-in>p{margin:0}
+#me-text{width:100%;min-height:130px;padding:12px 14px;border:2px solid var(--ink);border-radius:16px;background:#fff;color:inherit;font:inherit;font-size:1.15rem;line-height:1.7;resize:vertical}
+.me-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.me-row .btn{min-height:44px}#me-file-b{position:relative;overflow:hidden}#me-file-b input{position:absolute;inset:0;opacity:0;cursor:pointer}#me-file-b:focus-within{outline:3px solid #2f6fd6;outline-offset:2px}
+#me-say{font-weight:700;color:var(--muted)}#me-say.bad{color:var(--red)}#me-say:empty{display:none}
+.me-pics{display:flex;flex-wrap:wrap;gap:10px}.me-pics:empty{display:none}.me-pics span{position:relative}.me-pics button{display:block;padding:0;border:2px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden;cursor:pointer}.me-pics img{display:block;width:92px;height:92px;object-fit:cover}.me-pics .me-x{position:absolute;right:-6px;top:-6px;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;line-height:1}
+#me-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#me-list li{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:#fff}#me-list p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}#me-list small{color:var(--muted);flex:1 1 210px}#memo-big a{color:inherit;text-decoration:none}#me-list .me-row .btn{min-height:40px;padding:3px 14px}
+#memo-big{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:12px;border:3px solid var(--ink);border-radius:20px;background:#fff;color:var(--ink);text-align:center}#memo-big img{display:block;max-width:100%;max-height:calc(100dvh - 120px);margin:0 auto 10px;border-radius:10px}#memo-big .me-row{justify-content:center}
+@media print{.pptbar{display:none}}
+#ppt{width:min(680px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink)}#ppt::backdrop{background:rgba(31,43,82,.55)}#ppt h3{margin:0;font-size:1.5rem}#ppt-say{margin:8px 0 14px;font-weight:700}#ppt-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ppt-pics img{display:block;width:100%;border:2px solid var(--line);border-radius:10px}#ppt .row{margin-top:16px}
 #mv-say{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;border:3px solid var(--ink);border-radius:20px;background:#fffdf2;box-shadow:0 6px 0 rgba(31,43,82,.2)}#mv-say{pointer-events:none}#mv-say .btn{flex:none;pointer-events:auto}
 @media(max-width:760px){.posts{grid-template-columns:1fr}.posts .names{columns:2}.tally{grid-template-columns:1fr 1fr}.rites li{grid-template-columns:1fr}.names.card{columns:2}.boxes{grid-template-columns:1fr}[data-who]{min-height:40px}.roster .names.card{padding:12px;column-gap:6px}.roster .names button{padding:4px 6px;margin:-1px 0;white-space:nowrap}.roster .dot{margin-right:5px}#mv{padding:16px 14px}#mv .btn{padding:6px 8px}#mv p{margin:2px 0 8px}#mv .faith .btn{padding:8px 0;font-size:1rem}}
 #plan{width:min(980px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 10px 0 rgba(31,43,82,.22);overflow:auto;overscroll-behavior:contain}#plan::backdrop{background:rgba(31,43,82,.55)}
@@ -856,10 +866,10 @@ tbody th,.date{white-space:nowrap}
       ${bit ? Array.from({length:12}, (_, i) => `<span class="bit" aria-hidden="true" style="left:${(i * 37 + 4) % 98}%;animation-duration:${8 + i % 5 * 2}s;animation-delay:-${i * 1.7}s">${bit}</span>`).join('') : ''}
       <header class="wrap top"><b class="jua"><span class="mini mascot" style="width:auto;display:block">${churchSvg().replace('class="church"', 'class="church" style="animation:none;margin:0;width:46px"')}</span>은혜로목회 홈</b><button type="button" class="btn" id="lock">홈 닫기</button></header>
       <div class="wrap hi" id="hi"><div><h1 class="motto">${esc(D.motto)}</h1><p class="verse">2027년 주제 성구 · ${esc(D.verse)}</p></div><button type="button" class="mascot jua" id="pal" aria-label="마스코트의 한마디 더 듣기"><span class="bubble" id="say" aria-live="polite"></span>${churchSvg()}</button></div></div>
-    <nav aria-label="은혜로목회 홈 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}" style="--t:var(--${x[2]})">${x[1]}</button>`).join('')}</div></nav><main class="wrap"><div class="pptbar"><button type="button" class="btn jua" id="ppt-go">🖼 PPT용 이미지 만들기</button></div><section id="view"></section></main>`;
+    <nav aria-label="은혜로목회 홈 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}" style="--t:var(--${x[2]})">${x[1]}</button>`).join('')}</div></nav><main class="wrap"><div class="pptbar"><button type="button" class="btn jua" id="memo-go" aria-haspopup="dialog">📝 메모장</button><button type="button" class="btn jua" id="ppt-go">🖼 PPT용 이미지 만들기</button></div><section id="view"></section></main>`;
     let turn = 0;
     $('pal').addEventListener('click', () => { const a = talk(); $('say').textContent = a[++turn % a.length]; });
-    $('lock').addEventListener('click', () => leave(() => { gcClose(); D = null; PW = ''; notes = []; loaded = false; cur = null; turnNo++; $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); }));
+    $('lock').addEventListener('click', () => leave(() => { if(!memoLock()) return; gcClose(); D = null; PW = ''; notes = []; loaded = false; cur = null; turnNo++; $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); }));
     show('home');
   }
   function show(k){
@@ -880,6 +890,97 @@ tbody th,.date{white-space:nowrap}
   // 찬양악보: songs.html 이 부르면 비밀번호와 함께 서버에 물어봅니다
   window.songAsk = song => !D ? Promise.resolve({ok:false, error:'홈이 닫혀 있습니다.'}) : fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, song})}).then(r => r.json()).then(o => o.ok && !(song.op === 'list' ? o.list : song.op === 'get' ? o.song : o.updated || song.op === 'del') ? {ok:false, error:'서버 코드를 새로 배포해 주세요.'} : o).catch(() => ({ok:false, error:'연결하지 못했습니다. 인터넷을 확인해 주세요.'}));
   window.songTop = () => $('song') && window.scrollTo(0, $('view').getBoundingClientRect().top + scrollY - 80);
+  // 메모장: 어느 페이지에서나 여는 작은 창입니다. 사진은 줄여서 보내고, 목록에는 작은 사진만 받아 옵니다
+  const freshMemo = () => ({id:'', base:[], body:'', pics:[], dirty:false, busy:false});
+  let memo = freshMemo(), memos = null;   // memo: 쓰는 중인 글. 창을 닫아도 홈을 닫을 때까지 남아 있습니다
+  const bigPics = new Map();              // 사진 번호 → 큰 사진. 기기에는 저장하지 않습니다
+  const memoLock = () => { if((memo.dirty || memo.busy) && !confirm('아직 저장하지 않은 메모가 있습니다. 저장하지 않고 닫을까요?')) return false; memo = freshMemo(); memos = null; bigPics.clear(); return true; };
+  const memoAsk = q => fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, memo: q})}).then(r => r.json()).catch(() => ({ok:false, error:'연결하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.'}));
+  const meSay = (t, bad) => { const s = $('me-say'); if(s){ s.textContent = t; s.classList.toggle('bad', !!bad); } };
+  const thumb = (x, del) => `<span><button type="button" data-big="${esc(x.id)}" aria-label="사진 크게 보기"><img src="data:image/jpeg;base64,${esc(x.t)}" alt=""></button>${del ? `<button type="button" class="me-x" data-unpic="${esc(x.id)}" aria-label="사진 빼기">✕</button>` : ''}</span>`;
+  const meWhen = s => new Date(s.slice(0, 24)).toLocaleString('ko-KR', {year:'numeric', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'});
+  function meDraw(){
+    if(!$('memo')) return;
+    const q = $('me-find').value.trim().toLowerCase(), a = (memos || []).filter(x => !q || x.body.toLowerCase().includes(q)).sort((x, y) => x.at < y.at ? 1 : -1);
+    $('me-new').innerHTML = memo.pics.map(x => thumb(x, true)).join('');
+    $('me-save').textContent = memo.id ? '고친 것 저장' : '저장'; $('me-save').disabled = $('me-file').disabled = $('me-text').disabled = memo.busy; $('me-cancel').hidden = !memo.id;
+    $('me-find').hidden = !q && (memos || []).length < 6;
+    $('me-list').innerHTML = memos ? a.map(x => `<li>${x.body ? `<p>${esc(x.body)}</p>` : ''}<div class="me-pics">${x.pics.map(v => thumb(v)).join('')}</div><div class="me-row"><small>${esc(meWhen(x.at))}</small><button type="button" class="btn" data-medit="${esc(x.id)}">고치기</button><button type="button" class="btn" data-mdel="${esc(x.id)}">지우기</button></div></li>`).join('') || `<li>${q ? '찾는 메모가 없습니다.' : '아직 메모가 없습니다. 위에 적고 저장을 눌러 보세요.'}</li>` : '<li>메모를 가져오는 중…</li>';
+  }
+  function memoOpen(){
+    if(!D || $('memo')) return;
+    const g = document.createElement('dialog'), my = D; g.id = 'memo'; g.setAttribute('aria-labelledby', 'me-t');
+    g.innerHTML = `<div class="me-top"><h3 id="me-t" class="jua" tabindex="-1">📝 메모장</h3><button type="button" class="btn jua" data-meshut>닫기</button></div><div class="me-in"><textarea id="me-text" maxlength="40000" aria-label="메모 내용" placeholder="여기에 메모를 적어 주세요."></textarea><div class="me-pics" id="me-new"></div><div class="me-row"><label class="btn jua" id="me-file-b">📷 사진 붙이기<input type="file" id="me-file" accept="image/*" multiple></label><button type="button" class="btn go jua" id="me-save">저장</button><button type="button" class="btn jua" id="me-cancel" hidden>고치기 그만두기</button></div><p id="me-say" role="status"></p><input class="find" type="search" id="me-find" placeholder="메모 찾기" aria-label="메모 찾기" hidden><ul id="me-list"></ul></div>`;
+    $('site').append(g); g.showModal(); $('me-text').value = memo.body; $('me-t').focus({preventScroll:true});
+    g.addEventListener('close', () => g.remove());
+    g.addEventListener('input', e => { if(e.target.id === 'me-text'){ memo.body = e.target.value; memo.dirty = true; } if(e.target.id === 'me-find') meDraw(); });
+    $('me-file').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; meAdd(f); });
+    if(!D.memo || window.PREVIEW){ memos = []; meDraw(); $('me-text').disabled = $('me-file').disabled = $('me-save').disabled = true; return meSay('메모장은 서버 코드를 새로 배포한 뒤부터 쓸 수 있습니다.', true); }
+    meDraw();
+    memoAsk({op:'list'}).then(o => { if(D !== my) return; if(o.ok && o.list) memos = o.list; else { memos = memos || []; meSay(o.error || '메모를 가져오지 못했습니다.', true); } if(!memo.busy) meDraw(); });
+  }
+  // 사진을 긴 쪽 long 까지 줄여 max 글자 안의 JPEG 로 만듭니다
+  function shrink(img, long, max){
+    for(let q = .85;;){
+      const k = Math.min(1, long / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const t = c.toDataURL('image/jpeg', q).split(',')[1];
+      if(t.length <= max) return t;
+      if(q > .5) q -= .1; else long *= .8;
+    }
+  }
+  async function meAdd(files){
+    const m = memo; let bad = 0;
+    if(!files.length) return; meSay('사진을 준비하는 중…');
+    for(const f of files){
+      if(m.pics.length >= 6){ meSay('사진은 메모 하나에 6장까지 붙일 수 있습니다.', true); break; }
+      const u = URL.createObjectURL(f), img = new Image();
+      try { img.src = u; await img.decode(); const x = {id:newId(), t:shrink(img, 220, 6000), sent:false}; bigPics.set(x.id, shrink(img, 1800, 9e5)); if(memo !== m) return; m.pics.push(x); m.dirty = true; } catch(e) { bad++; }
+      URL.revokeObjectURL(u);
+    }
+    if(memo !== m) return;
+    if(bad) meSay(`사진 ${bad}장은 열지 못했습니다. JPG나 PNG 사진으로 다시 붙여 주세요.`, true); else if(m.pics.length < 6 || !$('me-say').classList.contains('bad')) meSay('');
+    meDraw();
+  }
+  async function meSave(){
+    const m = memo, my = D; if(m.busy) return;
+    if(!m.body.trim() && !m.pics.length) return meSay('메모를 적거나 사진을 붙인 뒤 저장해 주세요.', true);
+    m.busy = true; meDraw(); const isNew = !m.id, id = m.id || (m.newId = m.newId || newId()), stamp = new Date().toISOString() + Math.random().toString(36).slice(2, 6);
+    let o = {ok:true}; const left = m.pics.filter(x => x.sent === false);
+    for(let i = 0; i < left.length && o.ok; i++){ meSay(`사진을 저장하는 중… (${i + 1}/${left.length})`); o = await memoAsk({op:'putpic', id:left[i].id, data:bigPics.get(left[i].id)}); if(D !== my) return; if(o.ok) left[i].sent = true; }
+    if(o.ok){ meSay('저장하는 중…'); const pics = m.pics.map(x => ({id:x.id, t:x.t})); o = await memoAsk({op:'save', id, base:m.base, stamp, body:m.body, pics}); if(D !== my) return;
+      if(o.ok){ const was = (memos || []).find(x => x.id === id); memos = (memos || []).filter(x => x.id !== id).concat({id, at: was ? was.at : stamp, updated:stamp, pics, body:m.body}); memo = freshMemo(); if($('me-text')) $('me-text').value = ''; meDraw(); return meSay(isNew ? '저장했습니다.' : '고친 것을 저장했습니다.'); } }
+    m.busy = false; m.base = m.base.concat(stamp).slice(-20); meDraw(); meSay(o.error || '저장하지 못했습니다. 다시 눌러 주세요.', true);   // 답만 못 받았을 수도 있어 보낸 표시를 기억합니다
+  }
+  async function meBig(id){
+    const g = document.createElement('dialog'); g.id = 'memo-big'; g.setAttribute('aria-label', '사진 크게 보기');
+    g.innerHTML = '<p role="status">사진을 가져오는 중…</p><div class="me-row"><a class="btn jua" hidden>내려받기</a><button type="button" class="btn go jua">닫기</button></div>';
+    g.querySelector('button').onclick = () => g.close(); g.addEventListener('click', e => { if(e.target === g) g.close(); }); g.addEventListener('close', () => g.remove());
+    $('site').append(g); g.showModal(); const my = D;
+    if(!bigPics.has(id)){ const o = await memoAsk({op:'pic', id}); if(D !== my) return; if(o.ok && o.data) bigPics.set(id, o.data); else { g.querySelector('p').textContent = o.error || '사진을 가져오지 못했습니다.'; return; } }
+    const im = new Image(), a = g.querySelector('a'); im.alt = '붙인 사진'; im.src = a.href = 'data:image/jpeg;base64,' + bigPics.get(id); a.download = '메모사진.jpg'; a.hidden = false; g.querySelector('p').replaceWith(im);
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if(!b || !D) return;
+    if(b.id === 'memo-go') return memoOpen();
+    if(!b.closest('#memo')) return;
+    if(b.dataset.meshut !== undefined) return $('memo').close();
+    if(b.dataset.big) return meBig(b.dataset.big);
+    if(memo.busy) return;
+    if(b.id === 'me-save') return meSave();
+    if(b.dataset.unpic){ memo.pics = memo.pics.filter(x => x.id !== b.dataset.unpic); memo.dirty = true; return meDraw(); }
+    const other = () => !memo.dirty || confirm('쓰던 메모를 저장하지 않았습니다. 버릴까요?');
+    if(b.id === 'me-cancel'){ if(!other()) return; memo = freshMemo(); $('me-text').value = ''; meSay(''); return meDraw(); }
+    if(b.dataset.medit){ const x = memos.find(v => v.id === b.dataset.medit); if(!x || !other()) return; memo = Object.assign(freshMemo(), {id:x.id, base:[x.updated], body:x.body, pics:x.pics.slice()}); $('me-text').value = x.body; meSay(''); meDraw(); $('memo').scrollTop = 0; return $('me-text').focus({preventScroll:true}); }
+    if(b.dataset.mdel){
+      const x = memos.find(v => v.id === b.dataset.mdel), my = D; if(!x || !confirm('이 메모를 지울까요?')) return;
+      b.disabled = true; meSay('지우는 중…'); const o = await memoAsk({op:'del', id:x.id}); if(D !== my) return;
+      if(!o.ok){ b.disabled = false; return meSay(o.error || '지우지 못했습니다.', true); }
+      memos = memos.filter(v => v.id !== x.id); if(memo.id === x.id){ memo = freshMemo(); if($('me-text')) $('me-text').value = ''; } meDraw(); meSay('지웠습니다.');
+    }
+  });
+  addEventListener('beforeunload', e => { if(memo.dirty || memo.busy) e.preventDefault(); });
   // PPT용 이미지: 보고 있는 페이지의 내용을 큰 글씨 그림으로 만들어 서버가 정해 둔 메일과 텔레그램으로 보냅니다
   const NOWPAGE = () => orgPage() || (document.querySelector('nav [aria-current]') || {dataset:{}}).dataset.go;
   const tb = (head, rows, w, right) => ({table:{head, rows, w, right}});
