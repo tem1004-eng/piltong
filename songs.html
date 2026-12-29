@@ -58,7 +58,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
   <div class="panel g" id="info"><div class="row ctl"><label class="wide">제목<input type="text" id="i-title" maxlength="100"></label><label>코드(조)<select id="i-key"></select></label><label>카포<select id="i-capo"></select></label><button type="button" class="btn go" id="save">💾 저장</button></div></div>
   <div class="panel g" id="beat"><div class="row ctl"><label>주법<select id="b-kind"></select></label><label>횟수<select id="b-per"><option value="1">한 마디에 한 번</option><option value="2">한 마디에 두 번</option><option value="0.5">두 마디에 한 번</option></select></label><label>박자<select id="b-meter"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option></select></label></div>
     <div id="b-edit"><div class="row"><label class="nm">주법 이름<input type="text" id="b-name" maxlength="20" placeholder="예: 우리교회 고고"></label></div><div id="b-now" role="group" aria-label="주법 기호"></div><p class="note" id="b-tip"></p>
-    <div class="row" id="b-keys"><button type="button" class="btn" data-h="D"><b>↓</b> 다운</button><button type="button" class="btn" data-h="U"><b>↑</b> 업</button><button type="button" class="btn" data-h=">"><b>&gt;</b> 세게</button><button type="button" class="btn" data-h="X"><b>✕</b> 뮤트</button><button type="button" class="btn" data-h="."><b>·</b> 쉼</button><button type="button" class="btn" data-h="back">⌫ 하나 지우기</button><button type="button" class="btn" data-h="clear">모두 지우기</button></div></div></div>
+    <div class="row" id="b-keys"><button type="button" class="btn" data-h="D"><b>↓</b> 다운</button><button type="button" class="btn" data-h="U"><b>↑</b> 업</button><button type="button" class="btn" data-h=">"><b>&gt;</b> 세게</button><button type="button" class="btn" data-h="X"><b>✕</b> 뮤트</button><button type="button" class="btn" data-h="."><b>·</b> 쉼</button><button type="button" class="btn" data-h="back">⌫ 하나 지우기</button><button type="button" class="btn" data-h="clear">모두 지우기</button></div>
+    <div class="row" id="b-mine" style="margin-top:10px"><button type="button" class="btn y" id="b-save">💾 내 주법으로 저장</button><button type="button" class="btn" id="b-ren">이름 바꾸기</button><button type="button" class="btn" id="b-del">🗑 내 주법에서 지우기</button></div><p id="b-say" role="status"></p></div></div>
   <div class="row ctl t"><label>노래 높이<select id="sound"></select></label><label>잡는 코드<select id="shape"></select></label></div>
   <div class="row"><button type="button" class="btn t" id="easy">🎸 쉬운 코드로</button><button type="button" class="btn" id="undo">↶ 되돌리기</button><button type="button" class="btn" id="first">처음 악보로</button><button type="button" class="btn t" id="text">글로 고치기</button><button type="button" class="btn" id="zout" aria-label="작게">➖</button><output id="zoom">100%</output><button type="button" class="btn" id="zin" aria-label="크게">➕</button><button type="button" class="btn" id="del">지우기</button></div>
   <p id="say" role="status"></p><div class="panel g" id="style"><div class="row"><b>붙일 글자</b><span class="row" role="group" aria-label="붙일 글자 크기">크기<button type="button" class="btn" data-sz="-1" aria-label="작게">−</button><output id="s-size"></output><button type="button" class="btn" data-sz="1" aria-label="크게">+</button></span><span class="inks" id="s-inks" role="group" aria-label="붙일 글자 색깔"></span><span id="s-see"></span></div><div class="row"><button type="button" class="btn" id="s-all">이미 붙인 코드도 모두 이 색깔과 크기로</button></div></div><p class="note g"><b>코드 붙이기:</b> 악보의 원래 코드를 누르면 그 자리에 새 코드를 붙입니다. 마우스로 네모를 그리면 그 크기만큼 가리고 붙입니다. 붙인 코드는 끌어서 옮기고, 누르면 글자, 색깔, 크기를 고치거나 뗄 수 있습니다.</p><p class="note t">코드를 누르면 바꿀 수 있습니다. 주황색은 손가락을 눕혀 잡는 어려운 코드입니다(인쇄에는 색이 나오지 않습니다).</p>
@@ -226,7 +227,7 @@ function staff(a, toks){
 /* ---------- 저장: 부모 화면이 비밀번호와 함께 서버로 보냅니다 ---------- */
 const ask = q => parent.songAsk(q);
 const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9), stamp = () => new Date().toISOString() + Math.random().toString(36).slice(2, 6);
-let week = [], list = [], loaded = false, by = 'abc', cur = null, now = null;   // cur {id, body, bases, undo, dirty, busy, timer}
+let beats = [], beatBusy = false, week = [], list = [], loaded = false, by = 'abc', cur = null, now = null;   // cur {id, body, bases, undo, dirty, busy, timer}
 const tell = (id, t, bad) => { $(id).textContent = t; $(id).className = bad ? 'err' : ''; };
 const ord = (a, b) => a.title.localeCompare(b.title, 'ko', {numeric:true});
 const CHO = 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ';
@@ -256,7 +257,7 @@ function paint(){
   document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === by)); $('wcnt').textContent = weekly().length || ''; $('find').hidden = by === 'week'; if(by === 'week') return paintWeek();
   $('list').innerHTML = ks.length ? `<div class="jump" role="group" aria-label="목차">${ks.map((k, i) => `<button type="button" data-j="${i}">${esc(k)} <small>${G[k].length}</small></button>`).join('')}</div>${ks.map((k, i) => `<div class="grp" id="g${i}"><h3>${esc(k)}${by === 'key' && k !== '조 없음' ? ' 코드' : ''} <small>${G[k].length}곡</small></h3><ul>${G[k].map(x => `<li><button type="button" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><span class="key">${esc(x.key || '-')}</span><small>${x.orig === '그림' ? '🖼 ' : ''}${x.capo ? '카포 ' + x.capo : ''}</small></button><button type="button" class="star" data-w="pick" data-k="${esc(x.id)}" aria-pressed="${week.includes(x.id)}" aria-label="${esc(x.title)} 이주의 찬양" title="이주의 찬양에 ${week.includes(x.id) ? '들어 있음' : '넣기'}">${week.includes(x.id) ? '★' : '☆'}</button></li>`).join('')}</ul></div>`).join('')}` : loaded ? `<p class="panel">${q ? '찾는 악보가 없습니다.' : '아직 올린 악보가 없습니다. 악보 그림을 올려 주세요.'}</p>` : '';
 }
-const load = () => ask({op:'list'}).then(o => { if(!o.ok) return tell('bsay', o.error || '악보 목록을 가져오지 못했습니다.', true); list = o.list; week = o.week || []; loaded = true; paint(); });
+const load = () => ask({op:'list'}).then(o => { if(!o.ok) return tell('bsay', o.error || '악보 목록을 가져오지 못했습니다.', true); list = o.list; week = o.week || []; beats = o.beats || []; kinds(); loaded = true; paint(); });
 const put = (id, body, bases, first) => { const m = meta(body), st = stamp(); return ask(Object.assign({op:'save', id, body, base:bases, stamp:st, first}, m)).then(o => { if(o.ok){ list = list.filter(x => x.id !== id).concat(Object.assign({id, updated:st}, m)); } return Object.assign({st}, o); }); };
 // 올리기: 파일 하나에 여러 곡이면 ===== 줄로 나눕니다
 $('up').onchange = e => { const f = [...e.target.files]; e.target.value = ''; files(f); };
@@ -377,9 +378,28 @@ $('i-key').innerHTML = '<option value="">고르기</option>' + ['G','C','D','A',
 $('i-capo').innerHTML = [...Array(12).keys()].map(n => `<option value="${n}">${n ? n + '칸' : '없음'}</option>`).join('');
 for(const [el, k] of [['i-title', 'title'], ['i-key', 'key'], ['i-capo', 'capo']]) $(el).onchange = e => { const v = e.target.value.trim(); if(k === 'title' && !v) return view(); setPic(J => { J[k] = k === 'capo' ? Number(v) : v; }, ''); };
 let slot = -1;   // 고친 기호의 자리. -1 이면 맨 뒤에 넣습니다
-$('b-kind').innerHTML = '<option value="">넣지 않음</option>' + BEATS.map(b => `<option>${b[0]}</option>`).join('') + '<option value="+">직접 만들기</option>';
+// 내 주법: 이름, 기호, 횟수, 박자를 서버에 함께 두어 어느 곡에서나 고릅니다. 곡에는 기호가 따로 적히므로 여기서 고치거나 지워도 곡은 그대로입니다
+const kinds = () => { $('b-kind').innerHTML = '<option value="">넣지 않음</option><option value="+">직접 만들기</option>' + (beats.length ? `<optgroup label="내가 만든 주법">${beats.map(b => `<option value="my:${esc(b.name)}">${esc(b.name)}</option>`).join('')}</optgroup>` : '') + `<optgroup label="기본 주법">${BEATS.map(b => `<option>${b[0]}</option>`).join('')}</optgroup>`; };
+const mine = b => b && beats.find(x => x.name === b.name && x.hits === b.hits && x.per === b.per && x.meter === b.meter);
+async function setBeats(next, msg){
+  if(beatBusy) return false; beatBusy = true; tell('b-say', '저장하는 중…'); const o = await ask({op:'beats', beats:next, base:beats}); beatBusy = false;
+  if(o.beats) beats = o.beats; kinds(); if(cur && now.pic) beatView(now.pic); tell('b-say', o.ok ? msg : o.error || '저장하지 못했습니다.', !o.ok); return o.ok;
+}
+kinds();
+$('b-save').onclick = () => {
+  const b = beatOf(now.pic), no = t => tell('b-say', t, true); if(!b || !b.hits) return no('먼저 아래 기호를 눌러 주법을 만들어 주세요.'); if(!b.name){ $('b-name').focus({preventScroll:true}); return no('주법 이름을 적어 주세요.'); }
+  if(BEATS.some(x => x[0] === b.name)) return no(`‘${b.name}’은(는) 기본 주법 이름입니다. 다른 이름을 적고 저장해 주세요.`); if(mine(b)) return tell('b-say', '이미 내 주법에 저장되어 있습니다.');
+  const i = beats.findIndex(x => x.name === b.name); if(i < 0 && beats.length >= 40) return no('내 주법은 40개까지 저장할 수 있습니다.'); if(i >= 0 && !confirm(`‘${b.name}’ 주법이 이미 있습니다. 지금 기호로 바꿀까요?\n이미 이 주법을 넣은 곡은 바뀌지 않습니다.`)) return;
+  const n = beats.slice(); if(i < 0) n.push(b); else n[i] = b; return setBeats(n, `‘${b.name}’을(를) 저장했습니다. 이제 다른 곡의 ‘주법’ 목록에서도 고를 수 있습니다.`);
+};
+$('b-ren').onclick = async () => {
+  const c = cur, m = mine(beatOf(now.pic)); if(!m) return; const t = String(prompt('새 이름을 적어 주세요.', m.name) || '').trim().slice(0, 20); if(!t || t === m.name) return;
+  if(BEATS.some(x => x[0] === t) || beats.some(x => x.name === t)) return tell('b-say', `‘${t}’은(는) 이미 있는 이름입니다.`, true);
+  if(await setBeats(beats.map(x => x === m ? Object.assign({}, m, {name:t}) : x), '이름을 바꿨습니다.') && cur === c) setBeat(b => { b.name = t; });
+};
+$('b-del').onclick = () => { const m = mine(beatOf(now.pic)); if(m && confirm(`‘${m.name}’을(를) 내 주법 목록에서 지울까요?\n이미 이 주법을 넣은 곡에는 그대로 남습니다.`)) return setBeats(beats.filter(x => x !== m), `‘${m.name}’을(를) 목록에서 지웠습니다. 이 곡에는 그대로 있습니다.`); };
 const setBeat = f => setPic(J => { const b = beatOf(J) || {name:'', hits:'', per:1, meter:'4/4'}; f(b); J.beat = b; }, '');
-$('b-kind').onchange = e => { const v = e.target.value, p = BEATS.find(x => x[0] === v); slot = -1; if(!v) setPic(J => { delete J.beat; }, ''); else if(p) setBeat(b => { b.name = p[0]; b.hits = p[1]; b.meter = p[2]; b.per = 1; }); else { setBeat(b => { b.name = ''; b.hits = ''; }); $('b-name').focus({preventScroll:true}); } };
+$('b-kind').onchange = e => { const v = e.target.value, p = BEATS.find(x => x[0] === v), my = beats.find(x => 'my:' + x.name === v); slot = -1; tell('b-say', ''); if(!v) setPic(J => { delete J.beat; }, ''); else if(my) setBeat(b => { Object.assign(b, my); }); else if(p) setBeat(b => { b.name = p[0]; b.hits = p[1]; b.meter = p[2]; b.per = 1; }); else { setBeat(b => { b.name = ''; b.hits = ''; }); $('b-name').focus({preventScroll:true}); } };
 $('b-per').onchange = e => setBeat(b => { b.per = Number(e.target.value); }); $('b-meter').onchange = e => setBeat(b => { b.meter = e.target.value; });
 $('b-name').onchange = e => setBeat(b => { b.name = e.target.value.trim(); });
 $('b-now').onclick = e => { const b = e.target.closest('button'); if(!b) return; slot = slot === Number(b.dataset.k) ? -1 : Number(b.dataset.k); beatView(now.pic); };
@@ -390,7 +410,7 @@ $('b-keys').onclick = e => { const b = e.target.closest('button'); if(!b) return
   if(slot >= 0 && slot < n){ const k = slot; slot = k + 1 < n ? k + 1 : -1; return setBeat(q => { q.hits = q.hits.slice(0, k) + h + q.hits.slice(k + 1); }); }
   if(n >= HITS) return tell('say', `기호는 ${HITS}개까지 넣을 수 있습니다.`, true); setBeat(q => { q.hits += h; }); };
 function beatView(J){
-  const b = beatOf(J), c = b ? counts(b) : [], base = b && BEATS.some(x => x[0] === b.name); $('b-edit').hidden = !b; $('b-kind').value = !b ? '' : base ? b.name : '+'; $('b-per').disabled = $('b-meter').disabled = !b; if(!b){ slot = -1; return; } if(slot >= b.hits.length) slot = -1;
+  const b = beatOf(J), c = b ? counts(b) : [], base = b && BEATS.some(x => x[0] === b.name); $('b-edit').hidden = !b; const my = mine(b); $('b-kind').value = !b ? '' : base ? b.name : my ? 'my:' + b.name : '+'; $('b-ren').hidden = $('b-del').hidden = !my; $('b-per').disabled = $('b-meter').disabled = !b; if(!b){ slot = -1; return; } if(slot >= b.hits.length) slot = -1;
   $('b-per').value = String(b.per); $('b-meter').value = b.meter; $('b-name').value = b.name; const say = {D:'다운', U:'업', A:'세게 다운', B:'세게 업', X:'뮤트', '.':'쉼'};
   $('b-now').innerHTML = [...b.hits].map((h, i) => `${b.per === .5 && i && i * 2 === b.hits.length ? '<span class="bar"></span>' : ''}<button type="button" data-k="${i}" aria-pressed="${i === slot}" aria-label="${i + 1}번째 ${say[h]}"><svg viewBox="0 0 34 58">${hitG(h, 17, 27)}${c[i] ? T(17 - wid(c[i], 11) / 2, 54, c[i], 11, 400, 'start', '#444') : ''}</svg></button>`).join('');
   $('b-tip').textContent = !b.hits ? '아래 기호를 차례로 눌러 주법을 만드세요.' : slot >= 0 ? `${slot + 1}번째 자리를 고릅니다. 바꿀 기호를 누르세요.` : '기호를 누르면 맨 뒤에 붙습니다. 이미 있는 기호를 누르면 그 자리를 고칠 수 있습니다.';
@@ -410,7 +430,7 @@ async function open(id){
   tell('bsay', ''); const P0 = picOf(o.song.body); cur = {id, body:o.song.body, first:P0 ? JSON.stringify(Object.assign(P0, {marks:[]})) : o.song.first, bases:[o.song.updated], undo:[], dirty:false, busy:null, timer:0};
   showSheet();
 }
-function showSheet(){ slot = -1; zoom = 100; $('view').hidden = true; $('zoom').textContent = '100%'; $('board').hidden = true; $('sheet').hidden = false; $('text-box').hidden = true; tell('say', ''); view(); parent.songTop && parent.songTop(); }
+function showSheet(){ tell('b-say', ''); slot = -1; zoom = 100; $('view').hidden = true; $('zoom').textContent = '100%'; $('board').hidden = true; $('sheet').hidden = false; $('text-box').hidden = true; tell('say', ''); view(); parent.songTop && parent.songTop(); }
 let zoom = 100;
 const zoomTo = d => { const Z = [100, 130, 170, 220, 300], b = $('pages'), old = b.scrollLeft / b.scrollWidth; zoom = Z[Math.max(0, Math.min(4, Z.indexOf(zoom) + d))]; $('zoom').textContent = zoom + '%'; closePop(); sizeIt(); b.scrollLeft = old * b.scrollWidth; };
 const sizeIt = () => document.querySelectorAll('#pages svg.pg').forEach(v => { v.style.width = zoom + '%'; v.style.maxWidth = 9 * zoom + 'px'; });
