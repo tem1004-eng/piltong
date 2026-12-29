@@ -28,7 +28,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
 .grp ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.grp li{break-inside:avoid;border-bottom:2px dotted var(--line)}
 .grp li button{display:flex;gap:10px;align-items:center;width:100%;min-height:48px;padding:4px 6px;border:0;background:none;text-align:left;cursor:pointer}.grp li button:hover{background:var(--soft)}
 .grp li b{flex:1;min-width:0;font-weight:700}.key{flex:none;padding:1px 10px;border-radius:999px;background:var(--soft);font-weight:700;font-size:.95rem}.grp small{color:var(--muted)}
-#pages{margin-top:14px;overflow-x:auto}#pages svg.pg{display:block;width:100%;max-width:900px;height:auto;margin:0 auto 14px;border:1px solid var(--line);background:#fff;box-shadow:0 2px 8px #1f2b5222}
+#pages,#vpages{margin-top:14px;overflow-x:auto}#pages svg.pg,#vpages svg.pg{display:block;width:100%;max-width:900px;height:auto;margin:0 auto 14px;border:1px solid var(--line);background:#fff;box-shadow:0 2px 8px #1f2b5222}
 [data-c]{cursor:pointer}[data-c]:hover rect.hit,[data-c]:focus rect.hit{fill:#ffd25766}.hard rect.hit{fill:#ffb27a40}
 #pop{position:absolute;scroll-margin:84px 0 12px;z-index:9;width:min(400px,calc(100% - 12px));padding:16px;border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:0 8px 0 #1f2b5233}
 #pop .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}#pop .pick .btn{padding:4px 2px}#pop .top{display:flex;justify-content:space-between;align-items:center}#pop svg{width:84px;height:96px}
@@ -41,7 +41,9 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
 .drop{outline:4px dashed var(--pink);outline-offset:4px}
 @media(max-width:640px){.grp ul{columns:1}.btn{padding:5px 12px}.ctl label{flex:1 1 100%;justify-content:space-between}}
 @page{size:A4;margin:0}
-@media print{body{padding:0}body>*:not(#sheet),#sheet>*:not(#pages){display:none!important}#pages{margin:0;overflow:visible}#pages svg.pg{width:210mm!important;max-width:none!important;height:296mm;margin:0;border:0;box-shadow:none;break-after:page}#pages svg.pg:last-child{break-after:auto}.hard rect.hit{fill:none}.mk .bx{stroke:none!important}#rub{display:none}}
+#vsay{min-height:1.6em}#v-list{display:flex;gap:8px;align-items:center;min-height:44px}#v-list input{width:22px;height:22px}
+.nm{display:flex;gap:8px;align-items:center;font-weight:700;flex:1 1 240px;min-width:0;white-space:nowrap}.nm input{flex:1;width:100px;min-width:0;max-width:300px}#b-per{min-width:196px}#b-tip{margin-bottom:8px}#b-edit{margin-top:12px}#b-now{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}#b-now button{width:38px;height:62px;padding:0;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}#b-now button[aria-pressed=true]{border-color:var(--ink);background:#fff3c4}#b-now svg{display:block;width:100%;height:100%}#b-now .bar{width:3px;height:62px;background:var(--ink);border-radius:2px;margin:0 3px}#b-keys b{font-size:1.15em}
+@media print{body{padding:0}body>*:not(#view),#view>*:not(#vpages){display:none!important}#vpages{margin:0;overflow:visible}#vpages svg.pg{width:210mm!important;max-width:none!important;height:296mm;margin:0;border:0;box-shadow:none;break-after:page}#vpages svg.pg:last-child{break-after:auto}}
 </style>
 </head>
 <body>
@@ -51,13 +53,21 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
   <p class="note">jpg, png 그림 악보를 올리면 바로 크게 열립니다. 그 위에 코드를 고쳐 붙이고 저장하세요. 그림을 여러 장 고르면 한 곡의 1쪽, 2쪽으로 묶습니다.</p><p id="bsay" role="status"></p><div id="list"></div>
 </div>
 <div id="sheet" hidden>
-  <div class="row"><button type="button" class="btn" id="back">← 악보 목록</button><button type="button" class="btn go" id="print">🖨 인쇄</button><button type="button" class="btn" data-dl="pdf">⬇ PDF</button><button type="button" class="btn" data-dl="png">⬇ 그림</button><button type="button" class="btn t" data-dl="txt">⬇ 글파일</button></div>
+  <div class="row"><button type="button" class="btn" id="back">← 악보 목록</button><button type="button" class="btn go" id="look">👀 미리보기 · 인쇄 · 내려받기</button><button type="button" class="btn t" data-dl="txt">⬇ 글파일</button></div>
   <div class="panel g" id="info"><div class="row ctl"><label class="wide">제목<input type="text" id="i-title" maxlength="100"></label><label>코드(조)<select id="i-key"></select></label><label>카포<select id="i-capo"></select></label><button type="button" class="btn go" id="save">💾 저장</button></div></div>
+  <div class="panel g" id="beat"><div class="row ctl"><label>주법<select id="b-kind"></select></label><label>횟수<select id="b-per"><option value="1">한 마디에 한 번</option><option value="2">한 마디에 두 번</option><option value="0.5">두 마디에 한 번</option></select></label><label>박자<select id="b-meter"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option></select></label></div>
+    <div id="b-edit"><div class="row"><label class="nm">주법 이름<input type="text" id="b-name" maxlength="20" placeholder="예: 우리교회 고고"></label></div><div id="b-now" role="group" aria-label="주법 기호"></div><p class="note" id="b-tip"></p>
+    <div class="row" id="b-keys"><button type="button" class="btn" data-h="D"><b>↓</b> 다운</button><button type="button" class="btn" data-h="U"><b>↑</b> 업</button><button type="button" class="btn" data-h=">"><b>&gt;</b> 세게</button><button type="button" class="btn" data-h="X"><b>✕</b> 뮤트</button><button type="button" class="btn" data-h="."><b>·</b> 쉼</button><button type="button" class="btn" data-h="back">⌫ 하나 지우기</button><button type="button" class="btn" data-h="clear">모두 지우기</button></div></div></div>
   <div class="row ctl t"><label>노래 높이<select id="sound"></select></label><label>잡는 코드<select id="shape"></select></label></div>
   <div class="row"><button type="button" class="btn t" id="easy">🎸 쉬운 코드로</button><button type="button" class="btn" id="undo">↶ 되돌리기</button><button type="button" class="btn" id="first">처음 악보로</button><button type="button" class="btn t" id="text">글로 고치기</button><button type="button" class="btn" id="zout" aria-label="작게">➖</button><output id="zoom">100%</output><button type="button" class="btn" id="zin" aria-label="크게">➕</button><button type="button" class="btn" id="del">지우기</button></div>
   <p id="say" role="status"></p><p class="note g"><b>코드 붙이기:</b> 악보의 원래 코드를 누르면 그 자리에 새 코드를 붙입니다. 마우스로 네모를 그리면 그 크기만큼 가리고 붙입니다. 붙인 코드는 끌어서 옮기고, 누르면 글자, 색깔, 크기를 고치거나 뗄 수 있습니다.</p><p class="note t">코드를 누르면 바꿀 수 있습니다. 주황색은 손가락을 눕혀 잡는 어려운 코드입니다(인쇄에는 색이 나오지 않습니다).</p>
   <div class="panel" id="text-box" hidden><textarea id="text-t" aria-label="악보 글 고치기"></textarea><div class="row" style="margin-top:10px"><button type="button" class="btn go" id="text-ok">고친 글 넣기</button><button type="button" class="btn" id="text-no">닫기</button></div></div>
   <div id="pages"></div>
+</div>
+<div id="view" hidden>
+  <div class="row"><button type="button" class="btn" id="v-back">← 고치러 가기</button><button type="button" class="btn go" id="print">🖨 인쇄</button><button type="button" class="btn" data-dl="pdf">⬇ PDF</button><button type="button" class="btn" data-dl="png">⬇ 그림</button></div>
+  <label class="note" id="v-list"><input type="checkbox" id="v-chords"> 붙인 코드 모음도 위에 넣기</label><p id="vsay" role="status"></p>
+  <div id="vpages"></div>
 </div>
 <script>
 'use strict';
@@ -264,9 +274,30 @@ async function fresh(list){
 const fit = im => { const s = Math.min((PW - 28) / im.w, (PH - 28) / im.h); return {x:(PW - im.w * s) / 2, y:14, w:im.w * s, h:im.h * s}; };
 const INKS = [['검정', '#111111'], ['빨강', '#d3202a'], ['파랑', '#1b57c9'], ['초록', '#0b7a3b'], ['보라', '#7a2fb5'], ['주황', '#d9600a']], inkOf = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#111111';
 const markG = (m, i, now) => { const w = Math.max(m.w, m.t ? wid(m.t, m.s, 700) + 6 : 0); return `<g class="mk${now ? ' now' : ''}" data-m="${i}" tabindex="0" role="button" aria-label="${esc(m.t || '가린 곳')} 고치기"><rect class="bx" x="${m.x}" y="${m.y}" width="${w.toFixed(1)}" height="${m.h}" fill="#fff"/>${T(m.x + (w - (m.t ? wid(m.t, m.s, 700) : 0)) / 2, m.y + m.h / 2 + m.s * .36, m.t, m.s, 700, 'start', inkOf(m.c))}</g>`; };
+/* ---------- 주법: D 다운, U 업, A 세게 다운, B 세게 업, X 뮤트, . 쉼 ---------- */
+const BEATS = [['칼립소', 'D.DU.UDU', '4/4'], ['고고', 'D.AUD.AU', '4/4'], ['4비트', 'D.D.D.D.', '4/4'], ['8비트', 'DUDUDUDU', '4/4'], ['16비트', 'DUDUDUDUDUDUDUDU', '4/4'], ['셔플', 'D.UD.UD.UD.U', '4/4'], ['슬로우록', 'DDDDDDDDDDDD', '4/4'], ['왈츠', 'D.D.D.', '3/4'], ['왈츠 (다운업)', 'D.DUDU', '3/4'], ['8분의 6박자', 'DDDDDD', '6/8']];
+const PERS = {'1':'한 마디에 한 번', '2':'한 마디에 두 번', '0.5':'두 마디에 한 번'}, HITS = 32;
+const beatOf = J => { const b = J.beat; return b ? {name:String(b.name || '').slice(0, 20), hits:String(b.hits || '').replace(/[^DUABX.]/g, '').slice(0, HITS), per:PERS[b.per] ? Number(b.per) : 1, meter:/^(4\/4|3\/4|6\/8|2\/4)$/.test(b.meter) ? b.meter : '4/4'} : null; };
+// 기호 밑에 적는 박: 1 & 2 & …  (박에 딱 나누어지지 않으면 적지 않습니다)
+const counts = b => { const n = parseInt(b.meter, 10), one = b.hits.length * b.per / n; return [...b.hits].map((_, i) => one % 1 || !one ? '' : i % one === 0 ? String(i / one % n + 1) : one % 2 === 0 && i % one === one / 2 ? '&' : ''); };
+const hitG = (h, x, y, k = 1) => { const L = (a, b, c, d, w = 2.4) => `<path d="M${(x + a * k).toFixed(1)} ${(y + b * k).toFixed(1)}L${(x + c * k).toFixed(1)} ${(y + d * k).toFixed(1)}" stroke="#111" stroke-width="${(w * k).toFixed(2)}" stroke-linecap="round" fill="none"/>`, up = h === 'U' || h === 'B';
+  if(h === '.') return `<circle cx="${x}" cy="${y}" r="${1.6 * k}" fill="#8a8fa3"/>`; if(h === 'X') return L(-5, -5, 5, 5) + L(-5, 5, 5, -5);
+  return L(0, -11, 0, 11) + (up ? L(0, -11, -5, -4) + L(0, -11, 5, -4) : L(0, 11, -5, 4) + L(0, 11, 5, 4)) + (h === 'A' || h === 'B' ? L(-4, -21, 4, -18, 1.8) + L(4, -18, -4, -15, 1.8) : ''); };
+// 첫 쪽 맨 위에 넣는 띠: 코드(조), 카포, 주법과 기호
+function headG(J){
+  const b = beatOf(J), on = b && (b.hits || b.name), L = 30, R = PW - 30, X = 200, out = []; let h = on && b.hits ? 92 : 46;
+  if(on && b.hits){ out.push(T(L, 40, '코드 ' + (J.key || '-'), 22, 700, 'start', '#111'), T(L, 70, J.capo ? '카포 ' + J.capo + '칸' : '카포 없음', 19, 700, 'start', '#111')); }
+  else out.push(T(L, 34, `코드 ${J.key || '-'}   ·   ${J.capo ? '카포 ' + J.capo + '칸' : '카포 없음'}${on ? '   ·   주법 ' + b.name : ''}`, 19, 700, 'start', '#111'));
+  if(on && b.hits){ const n = b.hits.length, w = Math.min(34, (R - X) / n), c = counts(b);
+    out.push(T(X, 27, `주법${b.name ? ' ' + b.name : ''}`, 16, 700, 'start', '#111'), T(X + wid(`주법${b.name ? ' ' + b.name : ''}`, 16, 700) + 12, 27, `${PERS[b.per]} · ${b.meter}박자`, 13, 400, 'start', '#444'));
+    [...b.hits].forEach((q, i) => { const x = X + w * (i + .5); out.push(hitG(q, x, 60, Math.min(1, w / 15)), c[i] ? T(x - wid(c[i], 11) / 2, 86, c[i], 11, 400, 'start', '#444') : ''); });
+    if(b.per === .5 && n % 2 === 0) out.push(`<path d="M${X + w * n / 2} 40V82" stroke="#111" stroke-width="1.6"/>`); }
+  if(J.list){ const used = [...new Set(J.marks.slice().sort((a, c) => a.p - c.p || (Math.abs(a.y - c.y) > 14 ? a.y - c.y : a.x - c.x)).map(m => m.t).filter(isCh))]; let t = '쓰는 코드   ' + used.join('   '); while(wid(t, 14, 700) > R - L) t = t.slice(0, -1); if(used.length){ out.push(T(L, h + 16, t, 14, 700, 'start', '#111')); h += 24; } }
+  out.push(`<path d="M${L} ${h + 4}H${R}" stroke="#111" stroke-width="1"/>`); return {g:out.join(''), h:h + 8};
+}
 function drawPic(J){
-  const page = (id, i, src) => { const f = fit(pics[id]); return `<svg xmlns="http://www.w3.org/2000/svg" class="pg" data-pg="${i}" viewBox="0 0 ${PW} ${PH}" width="${PW}" height="${PH}"><rect width="${PW}" height="${PH}" fill="#fff"/><image x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" href="${src}"/><g class="marks">${J.marks.map((m, k) => m.p === i ? markG(m, k) : '').join('')}</g></svg>`; };
-  return {pic:J, P:{h:{}, toks:[]}, html:() => J.pics.map((id, i) => page(id, i, pics[id].url)), get svgs(){ return J.pics.map((id, i) => page(id, i, 'data:image/jpeg;base64,' + pics[id].data)); }};
+  const page = (id, i, src, top) => { const f = fit(pics[id]), H = top && i === 0 ? headG(J) : null, k = H ? Math.min(1, (PH - 10 - H.h) / (f.y + f.h)) : 1, body = `<image x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" href="${src}"/><g class="marks">${J.marks.map((m, n) => m.p === i ? markG(m, n) : '').join('')}</g>`; return `<svg xmlns="http://www.w3.org/2000/svg" class="pg" data-pg="${i}" viewBox="0 0 ${PW} ${PH}" width="${PW}" height="${PH}"><rect width="${PW}" height="${PH}" fill="#fff"/>${H ? `<g transform="translate(${((PW - PW * k) / 2).toFixed(2)} ${H.h}) scale(${k.toFixed(4)})">${body}</g>${H.g}` : body}</svg>`; };
+  return {pic:J, P:{h:{}, toks:[]}, html:() => J.pics.map((id, i) => page(id, i, pics[id].url)), get svgs(){ return J.pics.map((id, i) => page(id, i, 'data:image/jpeg;base64,' + pics[id].data, true)); }};
 }
 const last = {s:17, h:22, w:30, c:'#111111'};   // 마지막에 쓴 코드 크기와 색을 이어서 씁니다
 const setPic = (f, msg) => { const J = picOf(cur.body); f(J); change(JSON.stringify(J), msg); };
@@ -316,6 +347,25 @@ function stick(svg, m, i){
 $('i-key').innerHTML = '<option value="">고르기</option>' + ['G','C','D','A','E','F','Bb','Eb','Ab','Db','F#','B','Em','Am','Dm','Bm','F#m','C#m','Gm','Cm','Fm'].map(k => `<option>${k}</option>`).join('');
 $('i-capo').innerHTML = [...Array(12).keys()].map(n => `<option value="${n}">${n ? n + '칸' : '없음'}</option>`).join('');
 for(const [el, k] of [['i-title', 'title'], ['i-key', 'key'], ['i-capo', 'capo']]) $(el).onchange = e => { const v = e.target.value.trim(); if(k === 'title' && !v) return view(); setPic(J => { J[k] = k === 'capo' ? Number(v) : v; }, ''); };
+let slot = -1;   // 고친 기호의 자리. -1 이면 맨 뒤에 넣습니다
+$('b-kind').innerHTML = '<option value="">넣지 않음</option>' + BEATS.map(b => `<option>${b[0]}</option>`).join('') + '<option value="+">직접 만들기</option>';
+const setBeat = f => setPic(J => { const b = beatOf(J) || {name:'', hits:'', per:1, meter:'4/4'}; f(b); J.beat = b; }, '');
+$('b-kind').onchange = e => { const v = e.target.value, p = BEATS.find(x => x[0] === v); slot = -1; if(!v) setPic(J => { delete J.beat; }, ''); else if(p) setBeat(b => { b.name = p[0]; b.hits = p[1]; b.meter = p[2]; b.per = 1; }); else { setBeat(b => { b.name = ''; b.hits = ''; }); $('b-name').focus({preventScroll:true}); } };
+$('b-per').onchange = e => setBeat(b => { b.per = Number(e.target.value); }); $('b-meter').onchange = e => setBeat(b => { b.meter = e.target.value; });
+$('b-name').onchange = e => setBeat(b => { b.name = e.target.value.trim(); });
+$('b-now').onclick = e => { const b = e.target.closest('button'); if(!b) return; slot = slot === Number(b.dataset.k) ? -1 : Number(b.dataset.k); beatView(now.pic); };
+$('b-keys').onclick = e => { const b = e.target.closest('button'); if(!b) return; const h = b.dataset.h, B = beatOf(now.pic) || {hits:''}, n = B.hits.length, at = slot >= 0 && slot < n ? slot : n - 1;
+  if(h === '>'){ if(n && 'DUAB'.includes(B.hits[at])) setBeat(q => { q.hits = q.hits.slice(0, at) + {D:'A', A:'D', U:'B', B:'U'}[q.hits[at]] + q.hits.slice(at + 1); }); return; }
+  if(h === 'clear'){ slot = -1; return n ? setBeat(q => { q.hits = ''; }) : 0; }
+  if(h === 'back'){ if(!n) return; slot = -1; return setBeat(q => { q.hits = q.hits.slice(0, at) + q.hits.slice(at + 1); }); }
+  if(slot >= 0 && slot < n){ const k = slot; slot = k + 1 < n ? k + 1 : -1; return setBeat(q => { q.hits = q.hits.slice(0, k) + h + q.hits.slice(k + 1); }); }
+  if(n >= HITS) return tell('say', `기호는 ${HITS}개까지 넣을 수 있습니다.`, true); setBeat(q => { q.hits += h; }); };
+function beatView(J){
+  const b = beatOf(J), c = b ? counts(b) : [], base = b && BEATS.some(x => x[0] === b.name); $('b-edit').hidden = !b; $('b-kind').value = !b ? '' : base ? b.name : '+'; $('b-per').disabled = $('b-meter').disabled = !b; if(!b){ slot = -1; return; } if(slot >= b.hits.length) slot = -1;
+  $('b-per').value = String(b.per); $('b-meter').value = b.meter; $('b-name').value = b.name; const say = {D:'다운', U:'업', A:'세게 다운', B:'세게 업', X:'뮤트', '.':'쉼'};
+  $('b-now').innerHTML = [...b.hits].map((h, i) => `${b.per === .5 && i && i * 2 === b.hits.length ? '<span class="bar"></span>' : ''}<button type="button" data-k="${i}" aria-pressed="${i === slot}" aria-label="${i + 1}번째 ${say[h]}"><svg viewBox="0 0 34 58">${hitG(h, 17, 27)}${c[i] ? T(17 - wid(c[i], 11) / 2, 54, c[i], 11, 400, 'start', '#444') : ''}</svg></button>`).join('');
+  $('b-tip').textContent = !b.hits ? '아래 기호를 차례로 눌러 주법을 만드세요.' : slot >= 0 ? `${slot + 1}번째 자리를 고릅니다. 바꿀 기호를 누르세요.` : '기호를 누르면 맨 뒤에 붙습니다. 이미 있는 기호를 누르면 그 자리를 고칠 수 있습니다.';
+}
 $('save').onclick = async () => {
   const c = cur, m = meta(c.body); if(!m.title) return $('i-title').focus(); if(!m.key) { $('i-key').focus(); return tell('say', '코드별로 모을 수 있게 코드(조)를 골라 주세요.', true); }
   if(c.draft){ const same = list.find(x => x.title.replace(/\s/g, '') === m.title.replace(/\s/g, '')); if(same && !confirm(`‘${m.title}’ 악보가 이미 있습니다. 하나 더 저장할까요?`)) return; }
@@ -331,14 +381,14 @@ async function open(id){
   tell('bsay', ''); const P0 = picOf(o.song.body); cur = {id, body:o.song.body, first:P0 ? JSON.stringify(Object.assign(P0, {marks:[]})) : o.song.first, bases:[o.song.updated], undo:[], dirty:false, busy:null, timer:0};
   showSheet();
 }
-function showSheet(){ zoom = 100; $('zoom').textContent = '100%'; $('board').hidden = true; $('sheet').hidden = false; $('text-box').hidden = true; tell('say', ''); view(); parent.songTop && parent.songTop(); }
+function showSheet(){ slot = -1; zoom = 100; $('view').hidden = true; $('zoom').textContent = '100%'; $('board').hidden = true; $('sheet').hidden = false; $('text-box').hidden = true; tell('say', ''); view(); parent.songTop && parent.songTop(); }
 let zoom = 100;
 const zoomTo = d => { const Z = [100, 130, 170, 220, 300], b = $('pages'), old = b.scrollLeft / b.scrollWidth; zoom = Z[Math.max(0, Math.min(4, Z.indexOf(zoom) + d))]; $('zoom').textContent = zoom + '%'; closePop(); sizeIt(); b.scrollLeft = old * b.scrollWidth; };
 const sizeIt = () => document.querySelectorAll('#pages svg.pg').forEach(v => { v.style.width = zoom + '%'; v.style.maxWidth = 9 * zoom + 'px'; });
 function view(){
   closePop(); const J = picOf(cur.body); $('sheet').classList.toggle('pic', !!J); now = J ? drawPic(J) : draw(cur.body);
   const old = document.querySelectorAll('#pages svg.pg'); if(J && $('pages').dataset.is === cur.id && old.length === J.pics.length) old.forEach((v, i) => { v.querySelector('.marks').innerHTML = J.marks.map((m, k) => m.p === i ? markG(m, k) : '').join(''); }); else { $('pages').innerHTML = (J ? now.html() : now.svgs).join(''); sizeIt(); } $('pages').dataset.is = J ? cur.id : '';
-  if(J){ $('i-title').value = J.title; $('i-key').value = J.key; $('i-capo').value = J.capo; } $('undo').disabled = !cur.undo.length; $('first').disabled = cur.body === cur.first;
+  if(J){ $('i-title').value = J.title; $('i-key').value = J.key; $('i-capo').value = J.capo; beatView(J); } $('undo').disabled = !cur.undo.length; $('first').disabled = cur.body === cur.first;
   const k = keyOf(now.P.h['조']), cap = parseInt(now.P.h['카포']) || 0; $('sound').disabled = $('shape').disabled = !k; if(!k) return;
   const snd = (k.pc + cap) % 12; $('sound').innerHTML = [...Array(12).keys()].map(n => `<option value="${n}"${n === snd ? ' selected' : ''}>${keyName(n, k.minor)}</option>`).join('');
   const S = k.minor ? [4, 9, 2, 11] : [7, 0, 2, 9, 4]; if(!S.includes(k.pc)) S.push(k.pc);
@@ -367,6 +417,11 @@ $('text-no').onclick = () => { $('text-box').hidden = true; };
 $('text-ok').onclick = async () => { const b = $('text-t').value.replace(/\r\n?/g, '\n').trim(), m = meta(b); if(!m.title || !m.key) return tell('say', '맨 위에 ‘제목:’과 ‘조:’가 있어야 합니다.', true); if(b.length > 40000) return tell('say', '글이 너무 깁니다.', true); try { if(hasAbc(b)) await abcReady(); $('text-box').hidden = true; change(b, '고친 글을 넣었습니다.'); } catch(e) { tell('say', e.message, true); } };
 $('zin').onclick = () => zoomTo(1); $('zout').onclick = () => zoomTo(-1);
 $('del').onclick = async () => { if(!confirm(cur.draft ? '올리던 악보를 버릴까요?' : '이 악보를 게시판에서 지울까요?')) return; if(cur.draft && !cur.busy){ cur = null; closePop(); $('sheet').hidden = true; $('board').hidden = false; return paint(); } const c = cur; clearTimeout(c.timer); if(c.busy) await c.busy; c.dirty = false; const o = await ask({op:'del', id:c.id}); if(!o.ok) return tell('say', o.error || '지우지 못했습니다.', true); list = list.filter(x => x.id !== c.id); cur = null; $('sheet').hidden = true; $('board').hidden = false; paint(); tell('bsay', '악보를 지웠습니다.'); };
+// 인쇄하거나 내려받기 전에 나올 모습을 먼저 보여 줍니다
+function look(){ closePop(); $('v-list').hidden = !now.pic; $('v-chords').checked = !!(now.pic && now.pic.list); $('vpages').innerHTML = now.svgs.map(x => x.replace(/ class="hard"/g, '').replace(/ (data-c|data-m|tabindex|role|aria-label)="[^"]*"/g, '').replace(/class="mk"/g, '')).join(''); }
+$('look').onclick = () => { look(); tell('vsay', '이 모습 그대로 인쇄되고 내려받아집니다.'); $('sheet').hidden = true; $('view').hidden = false; parent.songTop && parent.songTop(); };
+$('v-back').onclick = () => { $('view').hidden = true; $('sheet').hidden = false; view(); parent.songTop && parent.songTop(); };
+$('v-chords').onchange = e => { const on = e.target.checked; setPic(J => { if(on) J.list = true; else delete J.list; }, ''); look(); if(on && !now.pic.marks.some(m => isCh(m.t))) tell('vsay', '아직 붙인 코드가 없어 모음은 나오지 않습니다.'); };
 $('print').onclick = () => { closePop(); const t = document.title, pt = parent.document.title; document.title = parent.document.title = meta(cur.body).title; window.focus(); window.print(); document.title = t; parent.document.title = pt; };
 /* 코드 하나 바꾸기 */
 function closePop(){ const p = $('pop'), h = $('hold'); if(p) p.remove(); if(h){ h.parentNode.querySelectorAll('.mk').forEach(x => { x.style.display = ''; }); h.remove(); } }
@@ -399,7 +454,7 @@ async function down(kind){
   try { if(kind === 'txt') save(new Blob(['\uFEFF' + cur.body.replace(/\n/g, '\r\n')], {type:'text/plain;charset=utf-8'}), name + '.txt');
     else if(kind === 'pdf') save(await pdf(now.svgs), name + '.pdf');
     else for(let i = 0; i < now.svgs.length; i++){ save((await raster(now.svgs[i], 'image/png')).b, `${name}${now.svgs.length > 1 ? '_' + (i + 1) : ''}.png`); await new Promise(r => setTimeout(r, 350)); }
-    tell('say', '내려받았습니다.'); } catch(e) { tell('say', '파일을 만들지 못했습니다. 다시 눌러 주세요.', true); }
+    tell($('view').hidden ? 'say' : 'vsay', '내려받았습니다.'); } catch(e) { tell($('view').hidden ? 'say' : 'vsay', '파일을 만들지 못했습니다. 다시 눌러 주세요.', true); }
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-c]'); if(g && cur) return pop(g);
