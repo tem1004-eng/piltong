@@ -270,6 +270,21 @@ tbody th,.date{white-space:nowrap}
   <p class="err" id="gate-err" role="alert"></p>
 </form></div>
 <div id="site" hidden></div>
+<script>
+/* 브라우저에 옛 화면이 남아 있으면 새 화면으로 바꿔 엽니다. 비밀번호를 넣기 전에만 합니다 */
+(function(){
+  const idle = () => !window.PREVIEW && document.getElementById('site').hidden && !document.getElementById('ppw').value;
+  const fresh = async () => {
+    if(!idle()) return;
+    try {
+      const r = await fetch(location.pathname, {method:'HEAD', cache:'no-store'}), at = Date.parse(r.headers.get('last-modified'));
+      if(!r.ok || !(at > Date.parse(document.lastModified) + 1000) || sessionStorage.getItem('fresh') === String(at)) return;
+      sessionStorage.setItem('fresh', at); await (await fetch(location.href, {cache:'reload'})).text(); if(idle()) location.reload();
+    } catch(e) {}
+  };
+  fresh(); document.addEventListener('visibilitychange', () => { if(!document.hidden) fresh(); });
+})();
+</script>
 <script src="slides.js"></script>
 <script>
 (function(){

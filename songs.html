@@ -30,8 +30,9 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
 .grp li b{flex:1;min-width:0;font-weight:700}.key{flex:none;padding:1px 10px;border-radius:999px;background:var(--soft);font-weight:700;font-size:.95rem}.grp small{color:var(--muted)}
 #pages{margin-top:14px;overflow-x:auto}#pages svg.pg{display:block;width:100%;max-width:900px;height:auto;margin:0 auto 14px;border:1px solid var(--line);background:#fff;box-shadow:0 2px 8px #1f2b5222}
 [data-c]{cursor:pointer}[data-c]:hover rect.hit,[data-c]:focus rect.hit{fill:#ffd25766}.hard rect.hit{fill:#ffb27a40}
-#pop{position:absolute;z-index:9;width:min(400px,calc(100% - 12px));padding:16px;border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:0 8px 0 #1f2b5233}
+#pop{position:absolute;scroll-margin:84px 0 12px;z-index:9;width:min(400px,calc(100% - 12px));padding:16px;border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:0 8px 0 #1f2b5233}
 #pop .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}#pop .pick .btn{padding:4px 2px}#pop .top{display:flex;justify-content:space-between;align-items:center}#pop svg{width:84px;height:96px}
+#p-size{min-width:1.6em;text-align:center;font-weight:700}#pop .inks{display:flex;justify-content:space-between;max-width:330px;align-items:center;margin-top:8px}.inks button{width:34px;height:34px;padding:0;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #b9c2dc;cursor:pointer}.inks button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}.inks label{width:36px;height:36px;border-radius:50%;background:conic-gradient(#e33,#ec3,#3b5,#3bd,#53d,#d3a,#e33);box-shadow:0 0 0 2px #b9c2dc}.inks input{width:100%;height:100%;opacity:0;cursor:pointer}.inks label:focus-within{box-shadow:0 0 0 4px var(--ink)}
 #pop label.all{display:flex;gap:8px;align-items:center;min-height:44px}#pop input[type=checkbox]{width:22px;height:22px}#pop input[type=text]{flex:1;min-width:0;width:100px}
 .ctl label{display:flex;gap:8px;align-items:center;font-weight:700}
 #say{min-height:1.6em}#zoom{min-width:3.4em;text-align:center;font-weight:700}
@@ -54,7 +55,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
   <div class="panel g" id="info"><div class="row ctl"><label class="wide">제목<input type="text" id="i-title" maxlength="100"></label><label>코드(조)<select id="i-key"></select></label><label>카포<select id="i-capo"></select></label><button type="button" class="btn go" id="save">💾 저장</button></div></div>
   <div class="row ctl t"><label>노래 높이<select id="sound"></select></label><label>잡는 코드<select id="shape"></select></label></div>
   <div class="row"><button type="button" class="btn t" id="easy">🎸 쉬운 코드로</button><button type="button" class="btn" id="undo">↶ 되돌리기</button><button type="button" class="btn" id="first">처음 악보로</button><button type="button" class="btn t" id="text">글로 고치기</button><button type="button" class="btn" id="zout" aria-label="작게">➖</button><output id="zoom">100%</output><button type="button" class="btn" id="zin" aria-label="크게">➕</button><button type="button" class="btn" id="del">지우기</button></div>
-  <p id="say" role="status"></p><p class="note g"><b>코드 붙이기:</b> 악보의 원래 코드를 누르면 그 자리에 새 코드를 붙입니다. 마우스로 네모를 그리면 그 크기만큼 가리고 붙입니다. 붙인 코드는 끌어서 옮기고, 누르면 고치거나 지울 수 있습니다.</p><p class="note t">코드를 누르면 바꿀 수 있습니다. 주황색은 손가락을 눕혀 잡는 어려운 코드입니다(인쇄에는 색이 나오지 않습니다).</p>
+  <p id="say" role="status"></p><p class="note g"><b>코드 붙이기:</b> 악보의 원래 코드를 누르면 그 자리에 새 코드를 붙입니다. 마우스로 네모를 그리면 그 크기만큼 가리고 붙입니다. 붙인 코드는 끌어서 옮기고, 누르면 글자, 색깔, 크기를 고치거나 뗄 수 있습니다.</p><p class="note t">코드를 누르면 바꿀 수 있습니다. 주황색은 손가락을 눕혀 잡는 어려운 코드입니다(인쇄에는 색이 나오지 않습니다).</p>
   <div class="panel" id="text-box" hidden><textarea id="text-t" aria-label="악보 글 고치기"></textarea><div class="row" style="margin-top:10px"><button type="button" class="btn go" id="text-ok">고친 글 넣기</button><button type="button" class="btn" id="text-no">닫기</button></div></div>
   <div id="pages"></div>
 </div>
@@ -261,12 +262,13 @@ async function fresh(list){
   cur = {id:newId(), body, first:body, bases:[], undo:[], dirty:true, busy:null, timer:0, draft:true}; showSheet(); tell('say', '제목과 코드(조)를 확인하고, 다 붙이면 ‘저장’을 눌러 주세요.');
 }
 const fit = im => { const s = Math.min((PW - 28) / im.w, (PH - 28) / im.h); return {x:(PW - im.w * s) / 2, y:14, w:im.w * s, h:im.h * s}; };
-const markG = (m, i, now) => { const w = Math.max(m.w, m.t ? wid(m.t, m.s, 700) + 6 : 0); return `<g class="mk${now ? ' now' : ''}" data-m="${i}" tabindex="0" role="button" aria-label="${esc(m.t || '가린 곳')} 고치기"><rect class="bx" x="${m.x}" y="${m.y}" width="${w.toFixed(1)}" height="${m.h}" fill="#fff"/>${T(m.x + (w - (m.t ? wid(m.t, m.s, 700) : 0)) / 2, m.y + m.h / 2 + m.s * .36, m.t, m.s, 700, 'start', '#111')}</g>`; };
+const INKS = [['검정', '#111111'], ['빨강', '#d3202a'], ['파랑', '#1b57c9'], ['초록', '#0b7a3b'], ['보라', '#7a2fb5'], ['주황', '#d9600a']], inkOf = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#111111';
+const markG = (m, i, now) => { const w = Math.max(m.w, m.t ? wid(m.t, m.s, 700) + 6 : 0); return `<g class="mk${now ? ' now' : ''}" data-m="${i}" tabindex="0" role="button" aria-label="${esc(m.t || '가린 곳')} 고치기"><rect class="bx" x="${m.x}" y="${m.y}" width="${w.toFixed(1)}" height="${m.h}" fill="#fff"/>${T(m.x + (w - (m.t ? wid(m.t, m.s, 700) : 0)) / 2, m.y + m.h / 2 + m.s * .36, m.t, m.s, 700, 'start', inkOf(m.c))}</g>`; };
 function drawPic(J){
   const page = (id, i, src) => { const f = fit(pics[id]); return `<svg xmlns="http://www.w3.org/2000/svg" class="pg" data-pg="${i}" viewBox="0 0 ${PW} ${PH}" width="${PW}" height="${PH}"><rect width="${PW}" height="${PH}" fill="#fff"/><image x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" href="${src}"/><g class="marks">${J.marks.map((m, k) => m.p === i ? markG(m, k) : '').join('')}</g></svg>`; };
   return {pic:J, P:{h:{}, toks:[]}, html:() => J.pics.map((id, i) => page(id, i, pics[id].url)), get svgs(){ return J.pics.map((id, i) => page(id, i, 'data:image/jpeg;base64,' + pics[id].data)); }};
 }
-const last = {s:17, h:22, w:30};   // 마지막에 쓴 코드 크기를 이어서 씁니다
+const last = {s:17, h:22, w:30, c:'#111111'};   // 마지막에 쓴 코드 크기와 색을 이어서 씁니다
 const setPic = (f, msg) => { const J = picOf(cur.body); f(J); change(JSON.stringify(J), msg); };
 const spot = (svg, e) => { const r = svg.getBoundingClientRect(); return {x:(e.clientX - r.left) * PW / r.width, y:(e.clientY - r.top) * PH / r.height}; };
 const R1 = v => Math.round(v * 10) / 10;
@@ -286,14 +288,14 @@ $('pages').addEventListener('pointerup', e => {
   const d = drag; drag = null; if(!d) return; if(d.rub) d.rub.remove();
   if(d.g && d.d){ skip = true; setPic(J => { const m = J.marks[d.i]; m.x = R1(Math.max(0, Math.min(PW - 10, m.x + d.d[0]))); m.y = R1(Math.max(0, Math.min(PH - 10, m.y + d.d[1]))); }, '코드를 옮겼습니다.'); }
   else if(d.g && e.pointerType === 'touch') stick(d.svg, Object.assign({}, now.pic.marks[d.i]), d.i);
-  else if(d.box){ skip = true; if(d.box.w > 5 && d.box.h > 5) stick(d.svg, {p:Number(d.svg.dataset.pg), x:R1(d.box.x), y:R1(d.box.y), w:R1(d.box.w), h:R1(d.box.h), s:R1(Math.max(9, Math.min(40, d.box.h * .8))), t:''}, -1); }
+  else if(d.box){ skip = true; if(d.box.w > 5 && d.box.h > 5) stick(d.svg, {p:Number(d.svg.dataset.pg), x:R1(d.box.x), y:R1(d.box.y), w:R1(d.box.w), h:R1(d.box.h), s:R1(Math.max(9, Math.min(40, d.box.h * .8))), t:'', c:last.c}, -1); }
 });
 $('pages').addEventListener('touchstart', e => { if(now && now.pic && e.touches.length === 1 && e.target.closest('.mk')) e.preventDefault(); }, {passive:false});
 $('pages').addEventListener('pointercancel', () => { if(drag && drag.rub) drag.rub.remove(); if(drag && drag.g) drag.g.removeAttribute('transform'); drag = null; });
 $('pages').addEventListener('click', e => {
   if(!now || !now.pic) return; const svg = e.target.closest('svg.pg'), g = e.target.closest('.mk'); if(skip){ skip = false; return; } if(!svg) return;
   if(g) return stick(svg, Object.assign({}, now.pic.marks[g.dataset.m]), Number(g.dataset.m));
-  const a = spot(svg, e); stick(svg, {p:Number(svg.dataset.pg), x:R1(a.x - last.w / 2), y:R1(a.y - last.h / 2), w:last.w, h:last.h, s:last.s, t:''}, -1);
+  const a = spot(svg, e); stick(svg, {p:Number(svg.dataset.pg), x:R1(a.x - last.w / 2), y:R1(a.y - last.h / 2), w:last.w, h:last.h, s:last.s, t:'', c:last.c}, -1);
 });
 // 붙일 코드를 고르는 작은 창. i 가 -1 이면 새로 붙이는 것
 function stick(svg, m, i){
@@ -301,12 +303,13 @@ function stick(svg, m, i){
   const k = keyOf(now.pic.key) || {pc:7, minor:false}, I = k.minor ? k.pc + 3 : k.pc, f = flatKey(keyName(k.pc, k.minor)), N = (d, q) => nameOf(I + d, f) + q, used = {}; now.pic.marks.forEach(x => { if(isCh(x.t)) used[x.t] = (used[x.t] || 0) + 1; });
   const all = [...new Set(Object.keys(used).sort((a, b) => used[b] - used[a]).slice(0, 8).concat([N(0,''), N(5,''), N(7,''), N(9,'m'), N(2,'m'), N(4,'m'), N(7,'7'), 'D/F#', 'G/B', 'Em7', 'Cadd9', 'Am7']))].slice(0, 16);
   const p = document.createElement('div'); p.id = 'pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '코드 붙이기');
-  p.innerHTML = `<div class="top"><h3>${i < 0 ? '붙일 코드' : '코드 고치기'}</h3><span class="row"><button type="button" class="btn" data-z="-1" aria-label="글자 작게">가−</button><button type="button" class="btn" data-z="1" aria-label="글자 크게">가+</button></span></div><div class="pick">${all.map(c => `<button type="button" class="btn" data-p="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="row"><input type="text" id="p-in" maxlength="30" value="${esc(m.t)}" placeholder="직접 쓰기 (예: Am7)" aria-label="붙일 글자" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="p-ok">붙이기</button></div><div class="row"><button type="button" class="btn" id="p-hide">가리기만</button>${i < 0 ? '' : '<button type="button" class="btn" id="p-del">🗑 떼기</button>'}<button type="button" class="btn" id="p-no">닫기</button></div>`;
-  const show = () => { hold.innerHTML = markG(m, -1, true); };
-  const done = t => { m.t = t; Object.assign(last, {s:m.s, h:m.h, w:Math.min(m.w, 60)}); setPic(J => { if(i < 0) J.marks.push(m); else J.marks[i] = m; }, t ? `${t} 붙였습니다.` : '가렸습니다.'); };
+  p.innerHTML = `<div class="top"><h3>${i < 0 ? '붙일 코드' : '코드 고치기'}</h3><span class="row" role="group" aria-label="글자 크기">크기<button type="button" class="btn" data-z="-1" aria-label="글자 작게">−</button><output id="p-size"></output><button type="button" class="btn" data-z="1" aria-label="글자 크게">+</button></span></div><div class="inks" role="group" aria-label="글자 색깔">${INKS.map(([n, c]) => `<button type="button" data-ink="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('')}<label title="다른 색 고르기"><input type="color" id="p-ink" aria-label="다른 색 고르기"></label></div><div class="pick">${all.map(c => `<button type="button" class="btn" data-p="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="row"><input type="text" id="p-in" maxlength="30" value="${esc(m.t)}" placeholder="직접 쓰기 (예: Am7)" aria-label="붙일 글자" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="p-ok">${i < 0 ? '붙이기' : '바꾸기'}</button></div><div class="row"><button type="button" class="btn" id="p-hide">가리기만</button>${i < 0 ? '' : '<button type="button" class="btn" id="p-del">🗑 떼기</button>'}<button type="button" class="btn" id="p-no">닫기</button></div>`;
+  const show = () => { const c = inkOf(m.c); hold.innerHTML = markG(m, -1, true); $('p-size').textContent = Math.round(m.s); $('p-ink').value = c; p.querySelectorAll('[data-ink]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ink === c)); $('p-in').style.color = c; };
+  const done = t => { m.t = t; Object.assign(last, {c:inkOf(m.c), s:m.s, h:m.h, w:Math.min(m.w, 60)}); setPic(J => { if(i < 0) J.marks.push(m); else J.marks[i] = m; }, t ? `${t} 붙였습니다.` : '가렸습니다.'); };
   document.body.append(p); show(); const r = hold.getBoundingClientRect(), W = document.documentElement.clientWidth, y = r.bottom + scrollY + 10, low = document.body.offsetHeight - p.offsetHeight - 14;
   p.style.left = Math.max(6, Math.min(r.left, W - p.offsetWidth - 6)) + 'px'; p.style.top = Math.max(0, y > low ? Math.min(low, r.top + scrollY - p.offsetHeight - 16) : y) + 'px';
-  p.onclick = e => { const b = e.target.closest('button'); if(!b) return; if(b.dataset.p) done(b.dataset.p); else if(b.dataset.z){ const z = Number(b.dataset.z) * 1.5, s = R1(Math.max(8, Math.min(48, m.s + z))); m.h = R1(m.h * s / m.s); m.s = s; show(); } else if(b.id === 'p-ok'){ const t = $('p-in').value.trim(); if(t) done(t); else $('p-in').focus(); } else if(b.id === 'p-hide') done(''); else if(b.id === 'p-del') setPic(J => { J.marks.splice(i, 1); }, '붙인 것을 뗐습니다.'); else closePop(); };
+  p.onclick = e => { const b = e.target.closest('button'); if(!b) return; if(b.dataset.p) done(b.dataset.p); else if(b.dataset.z){ const s = Math.max(8, Math.min(60, Math.round(m.s) + 2 * Number(b.dataset.z))); m.h = R1(m.h * s / m.s); m.s = s; show(); } else if(b.dataset.ink){ m.c = b.dataset.ink; show(); } else if(b.id === 'p-ok'){ const t = $('p-in').value.trim(); if(t) done(t); else $('p-in').focus(); } else if(b.id === 'p-hide') done(''); else if(b.id === 'p-del') setPic(J => { J.marks.splice(i, 1); }, '붙인 것을 뗐습니다.'); else closePop(); };
+  $('p-ink').oninput = e => { m.c = e.target.value; show(); };
   $('p-in').oninput = e => { m.t = e.target.value.trim(); show(); }; $('p-in').onkeydown = e => { if(e.key === 'Enter') $('p-ok').click(); };
   if(matchMedia('(hover:hover)').matches) $('p-in').focus({preventScroll:true}); p.scrollIntoView({block:'nearest'});
 }
