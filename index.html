@@ -71,7 +71,7 @@ button,input{font:inherit;color:inherit}
 .motto{font-size:clamp(2.2rem,5.4vw,3.7rem);line-height:1.25;max-width:11em;text-wrap:balance}
 .verse{font-size:1.15rem;font-weight:700;margin-top:10px}
 .mascot{display:grid;justify-items:center;gap:6px;width:270px;padding:0;border:0;background:none;cursor:pointer;color:#1f2b52}
-.bubble{position:relative;background:#fff;border:3px solid #1f2b52;border-radius:22px;padding:10px 16px;line-height:1.5;font-size:1.1rem;min-height:3.6em;display:grid;place-items:center;width:100%}
+.bubble{word-break:keep-all;text-wrap:balance;position:relative;background:#fff;border:3px solid #1f2b52;border-radius:22px;padding:10px 16px;line-height:1.5;font-size:1.1rem;min-height:3.6em;display:grid;place-items:center;width:100%}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-11px;width:16px;height:16px;background:#fff;border:solid #1f2b52;border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
 .mascot svg{width:190px;height:auto;overflow:visible;animation:bob 3s ease-in-out infinite;margin-top:12px}
 .mascot:active svg{animation:hop .4s}
@@ -81,9 +81,10 @@ button,input{font:inherit;color:inherit}
 /* 메뉴: 공책 옆에 붙인 색색의 찾아보기 */
 nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:4px solid var(--pc)}
 nav .wrap{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;position:relative;padding-top:10px;align-items:flex-end}
+nav .wrap{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}nav .nav-ar{position:absolute;bottom:4px;z-index:1;width:34px;height:40px;min-height:0;padding:0 0 3px;border-radius:0;font-size:1.7rem;line-height:1}nav .nav-ar,nav .nav-ar:hover{background:#fff}.nav-ar.l{left:0;box-shadow:8px 0 10px #fff}.nav-ar.r{right:0;box-shadow:-8px 0 10px #fff}nav .nav-ar[hidden]{display:none}
 nav button{flex:0 0 auto;padding:8px 15px 7px;min-height:44px;border:0;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--t) 38%,#fff);font-size:1.08rem;cursor:pointer;transition:padding .15s}
 nav button:hover{background:var(--t)}
-nav button[aria-current]{background:var(--t);padding-top:14px}
+nav button[aria-current]{background:var(--t);padding-top:14px}@media(min-width:1040px){nav .wrap>button{padding-inline:12px}}
 main{padding-top:36px!important;padding-bottom:80px!important}
 main section{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .lead{max-width:44em}
@@ -201,7 +202,7 @@ tbody th,.date{white-space:nowrap}
 @media(min-width:900px){.checks{grid-template-columns:1fr 1fr;align-items:start}.checks h3{grid-column:1/-1}}
 @media(max-width:760px){
  body{font-size:17px}h2{font-size:1.65rem}
- .hero{min-height:560px}.hi{grid-template-columns:minmax(0,1fr);padding-top:18px;gap:14px}.mascot{width:250px;justify-self:end}.mascot svg{width:170px}.scene{height:170px;left:-130px;width:calc(100% + 130px)}
+ .hero{min-height:500px}.hi{grid-template-columns:minmax(0,1fr);padding-top:16px;gap:14px;text-align:center}.motto{font-size:clamp(1.8rem,8.6vw,2.4rem);margin-inline:auto}.verse{font-size:1.05rem}.mascot{width:min(290px,100%);justify-self:center}.mascot svg{width:150px}.bubble{min-height:0;padding:8px 14px;font-size:1.05rem}.scene{height:170px;left:-130px;width:calc(100% + 130px)}
  .top b{font-size:1.15rem}.top b svg{width:38px}
  .two,.seat{grid-template-columns:minmax(0,1fr);gap:24px}.front{display:none}
  .next{grid-template-columns:1fr}
@@ -250,7 +251,7 @@ tbody th,.date{white-space:nowrap}
 .dot{display:inline-block;flex:none;width:.85em;height:.85em;margin-right:7px;border:1.5px solid rgba(31,43,82,.45);border-radius:50%;vertical-align:-.06em}.dot.red{background:#ff1626}.dot.yellow{background:#ffd600}.dot.green{background:#14b84a}.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:700}#mv .faith{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}#mv .faith .btn{flex-direction:column;gap:4px;padding:8px 4px;border-radius:18px;font-size:1.05rem}#mv .faith .dot{width:24px;height:24px;margin:0}#mv .faith [aria-pressed=true]{background:#fff3c4;box-shadow:inset 0 0 0 2px var(--ink)}
 .evp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.evc{padding:16px 20px;border:2px solid var(--line);border-top:8px solid var(--orange);border-radius:18px;background:#fff}.evc progress{width:100%;height:18px;margin:8px 0 2px;accent-color:#1c7d55}.evc ul{margin:0;padding:0;list-style:none}.evc li{padding:6px 0;border-top:2px dotted var(--line)}.evc li button{display:block;width:100%;min-height:32px;padding:0;border:0;background:none;text-align:left;font-weight:700;cursor:pointer}.evc small{color:var(--muted)}.evc .late{color:var(--red);font-weight:700}@media(max-width:760px){.evp{grid-template-columns:minmax(0,1fr)}}
 .rites p span{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}.rites [data-who],.leaders [data-who]{margin:0;padding:2px 8px}.leaders{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}.leaders [data-who]{font-weight:700}.names li small{color:var(--muted);margin-right:8px}
-.pptbar{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:-10px}.pptbar .btn{min-height:36px;padding:3px 14px;font-size:.95rem}#memo{width:min(720px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);padding:0;border:3px solid var(--ink);border-radius:24px;background:#fffdf2;color:var(--ink);overflow:auto;overscroll-behavior:contain}#memo::backdrop,#memo-big::backdrop{background:rgba(31,43,82,.6)}
+.pptbar[hidden]{display:none!important}@media(max-width:760px){.pptbar{margin-bottom:2px!important}}.pptbar{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:-10px}.pptbar .btn{min-height:36px;padding:3px 14px;font-size:.95rem}#memo{width:min(720px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);padding:0;border:3px solid var(--ink);border-radius:24px;background:#fffdf2;color:var(--ink);overflow:auto;overscroll-behavior:contain}#memo::backdrop,#memo-big::backdrop{background:rgba(31,43,82,.6)}
 .me-top{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--yellow);border-bottom:3px solid var(--ink)}.me-top h3{margin:0;font-size:1.5rem;outline:0}.me-top .btn{background:#fff}
 .me-in{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 18px 24px}.me-in>p{margin:0}
 #me-text{width:100%;min-height:130px;padding:12px 14px;border:2px solid var(--ink);border-radius:16px;background:#fff;color:inherit;font:inherit;font-size:1.15rem;line-height:1.7;resize:vertical}
@@ -851,6 +852,17 @@ tbody th,.date{white-space:nowrap}
     if(next) out.push(`${next.title}까지 ${day(next.date) - day(t)}일 남았어요!`);
     return out.concat('오늘도 와 주셔서 반가워요, 목사님!', '교회 문은 늘 열려 있어요. 말씀 준비 화이팅!', '잠깐 쉬었다 하셔도 괜찮아요.', '다 체크하면 도장 찍어 드릴게요!');
   }
+  // 메뉴: 손가락으로 밀거나, 마우스로 끌거나, 양쪽 화살표를 눌러 옆으로 움직입니다
+  function slideNav(){
+    const w = document.querySelector('nav .wrap'), ar = document.querySelectorAll('.nav-ar'); let from = null, moved = false;
+    const see = () => { ar[0].hidden = w.scrollLeft < 8; ar[1].hidden = w.scrollLeft > w.scrollWidth - w.clientWidth - 8; };
+    w.addEventListener('scroll', see, {passive:true}); new ResizeObserver(see).observe(w); document.fonts.ready.then(see);
+    ar.forEach(b => { b.onclick = () => w.scrollBy({left: b.dataset.slide * w.clientWidth * .7, behavior:'smooth'}); });
+    w.addEventListener('pointerdown', e => { moved = false; if(e.pointerType === 'mouse' && e.button === 0) from = [e.clientX, w.scrollLeft]; });
+    w.addEventListener('pointermove', e => { if(!from) return; if(!(e.buttons & 1)){ from = null; return; } const d = e.clientX - from[0]; if(Math.abs(d) > 6) moved = true; if(moved) w.scrollLeft = from[1] - d; });
+    addEventListener('pointerup', () => { from = null; });
+    w.addEventListener('click', e => { if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  }
   function openSite(data){
     D = data;
     $('gate').hidden = true; $('site').hidden = false; scrollTo(0, 0);
@@ -866,7 +878,8 @@ tbody th,.date{white-space:nowrap}
       ${bit ? Array.from({length:12}, (_, i) => `<span class="bit" aria-hidden="true" style="left:${(i * 37 + 4) % 98}%;animation-duration:${8 + i % 5 * 2}s;animation-delay:-${i * 1.7}s">${bit}</span>`).join('') : ''}
       <header class="wrap top"><b class="jua"><span class="mini mascot" style="width:auto;display:block">${churchSvg().replace('class="church"', 'class="church" style="animation:none;margin:0;width:46px"')}</span>은혜로목회 홈</b><button type="button" class="btn" id="lock">홈 닫기</button></header>
       <div class="wrap hi" id="hi"><div><h1 class="motto">${esc(D.motto)}</h1><p class="verse">2027년 주제 성구 · ${esc(D.verse)}</p></div><button type="button" class="mascot jua" id="pal" aria-label="마스코트의 한마디 더 듣기"><span class="bubble" id="say" aria-live="polite"></span>${churchSvg()}</button></div></div>
-    <nav aria-label="은혜로목회 홈 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}" style="--t:var(--${x[2]})">${x[1]}</button>`).join('')}</div></nav><main class="wrap"><div class="pptbar"><button type="button" class="btn jua" id="memo-go" aria-haspopup="dialog">📝 메모장</button><button type="button" class="btn jua" id="ppt-go">🖼 PPT용 이미지 만들기</button></div><section id="view"></section></main>`;
+    <nav aria-label="은혜로목회 홈 메뉴"><div class="wrap">${PAGES.map(x => `<button type="button" data-go="${x[0]}" style="--t:var(--${x[2]})">${x[1]}</button>`).join('')}<button type="button" id="memo-go" aria-haspopup="dialog" style="--t:var(--yellow)">📝 메모장</button></div><button type="button" class="nav-ar l" data-slide="-1" aria-label="왼쪽 메뉴 보기" hidden>‹</button><button type="button" class="nav-ar r" data-slide="1" aria-label="오른쪽 메뉴 보기" hidden>›</button></nav><main class="wrap"><div class="pptbar"><button type="button" class="btn jua" id="ppt-go">🖼 PPT용 이미지 만들기</button></div><section id="view"></section></main>`;
+    slideNav();
     let turn = 0;
     $('pal').addEventListener('click', () => { const a = talk(); $('say').textContent = a[++turn % a.length]; });
     $('lock').addEventListener('click', () => leave(() => { if(!memoLock()) return; gcClose(); D = null; PW = ''; notes = []; loaded = false; cur = null; turnNo++; $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); }));
@@ -880,7 +893,7 @@ tbody th,.date{white-space:nowrap}
     $('view').innerHTML = (sub ? subs(k) : '') + V[k]();
     document.querySelectorAll('nav button').forEach(a => { if(a.dataset.go === top){ a.setAttribute('aria-current', 'page'); const w = a.parentNode; w.scrollLeft = a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2; } else a.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
-    cur = null; turnNo++; if(k === 'notes') books(); if(k === 'money') money('fin'); if(k === 'songs') money('song'); $('ppt-go').hidden = k === 'songs';
+    cur = null; turnNo++; if(k === 'notes') books(); if(k === 'money') money('fin'); if(k === 'songs') money('song'); document.querySelector('.pptbar').hidden = k === 'songs' || k === 'home';
   }
   // 재정노트: finance.html 을 끼워 넣고, 내용 길이에 맞춰 높이를 늘립니다
   function money(id){
