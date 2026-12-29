@@ -45,10 +45,9 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label.btn:focu
 </head>
 <body>
 <div id="board">
-  <div class="row"><button type="button" class="btn go" id="pick">🎵 악보 올리기</button><input type="file" id="up" accept="image/*,.txt,text/plain" multiple tabindex="-1" aria-hidden="true"><button type="button" class="btn" id="paste">글 붙여 넣기</button><input type="search" id="find" placeholder="제목으로 찾기" aria-label="악보 찾기"></div>
-  <div class="panel" id="paste-box" hidden><p class="note">악보방에서 받은 글을 그대로 붙여 넣어 주세요.</p><textarea id="paste-t" aria-label="악보 글"></textarea><div class="row" style="margin-top:10px"><button type="button" class="btn go" id="paste-ok">올리기</button><button type="button" class="btn" id="paste-no">닫기</button></div></div>
+  <div class="row"><button type="button" class="btn go" id="pick">🖼 악보 그림 올리기</button><input type="file" id="up" accept="image/*" multiple tabindex="-1" aria-hidden="true"><input type="search" id="find" placeholder="제목으로 찾기" aria-label="악보 찾기"></div>
   <div class="row"><button type="button" class="btn" data-by="abc" aria-pressed="true">가나다순</button><button type="button" class="btn" data-by="key" aria-pressed="false">코드별</button><span class="note" id="cnt"></span></div>
-  <p class="note">그림 악보(jpg, png)나 악보방에서 만든 악보파일(txt)을 올릴 수 있습니다. 그림을 여러 장 고르면 한 곡의 1쪽, 2쪽으로 묶습니다.</p><p id="bsay" role="status"></p><div id="list"></div>
+  <p class="note">jpg, png 그림 악보를 올리면 바로 크게 열립니다. 그 위에 코드를 고쳐 붙이고 저장하세요. 그림을 여러 장 고르면 한 곡의 1쪽, 2쪽으로 묶습니다.</p><p id="bsay" role="status"></p><div id="list"></div>
 </div>
 <div id="sheet" hidden>
   <div class="row"><button type="button" class="btn" id="back">← 악보 목록</button><button type="button" class="btn go" id="print">🖨 인쇄</button><button type="button" class="btn" data-dl="pdf">⬇ PDF</button><button type="button" class="btn" data-dl="png">⬇ 그림</button><button type="button" class="btn t" data-dl="txt">⬇ 글파일</button></div>
@@ -227,34 +226,21 @@ function paint(){
   const O = by === 'abc' ? HO : KO, rank = k => { const i = O.indexOf(k); return i < 0 ? 99 : i; }, ks = Object.keys(G).sort((x, y) => rank(x) - rank(y) || x.localeCompare(y));
   $('cnt').textContent = loaded ? `모두 ${list.length}곡` : '악보를 가져오는 중…';
   document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === by));
-  $('list').innerHTML = ks.length ? `<div class="jump" role="group" aria-label="목차">${ks.map((k, i) => `<button type="button" data-j="${i}">${esc(k)} <small>${G[k].length}</small></button>`).join('')}</div>${ks.map((k, i) => `<div class="grp" id="g${i}"><h3>${esc(k)}${by === 'key' && k !== '조 없음' ? ' 코드' : ''} <small>${G[k].length}곡</small></h3><ul>${G[k].map(x => `<li><button type="button" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><span class="key">${esc(x.key || '-')}</span><small>${x.orig === '그림' ? '🖼 ' : ''}${x.capo ? '카포 ' + x.capo : ''}</small></button></li>`).join('')}</ul></div>`).join('')}` : loaded ? `<p class="panel">${q ? '찾는 악보가 없습니다.' : '아직 올린 악보가 없습니다. 악보방에서 만든 악보파일을 올려 주세요.'}</p>` : '';
+  $('list').innerHTML = ks.length ? `<div class="jump" role="group" aria-label="목차">${ks.map((k, i) => `<button type="button" data-j="${i}">${esc(k)} <small>${G[k].length}</small></button>`).join('')}</div>${ks.map((k, i) => `<div class="grp" id="g${i}"><h3>${esc(k)}${by === 'key' && k !== '조 없음' ? ' 코드' : ''} <small>${G[k].length}곡</small></h3><ul>${G[k].map(x => `<li><button type="button" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><span class="key">${esc(x.key || '-')}</span><small>${x.orig === '그림' ? '🖼 ' : ''}${x.capo ? '카포 ' + x.capo : ''}</small></button></li>`).join('')}</ul></div>`).join('')}` : loaded ? `<p class="panel">${q ? '찾는 악보가 없습니다.' : '아직 올린 악보가 없습니다. 악보 그림을 올려 주세요.'}</p>` : '';
 }
 const load = () => ask({op:'list'}).then(o => { if(!o.ok) return tell('bsay', o.error || '악보 목록을 가져오지 못했습니다.', true); list = o.list; loaded = true; paint(); });
 const put = (id, body, bases, first) => { const m = meta(body), st = stamp(); return ask(Object.assign({op:'save', id, body, base:bases, stamp:st, first}, m)).then(o => { if(o.ok){ list = list.filter(x => x.id !== id).concat(Object.assign({id, updated:st}, m)); } return Object.assign({st}, o); }); };
 // 올리기: 파일 하나에 여러 곡이면 ===== 줄로 나눕니다
-async function take(texts){
-  const songs = texts.flatMap(t => t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split(/^={5,}\s*$/m)).map(t => t.trim()).filter(Boolean), bad = []; let ok = 0;
-  if(!songs.length) return tell('bsay', '악보 글이 비어 있습니다.', true);
-  for(const b of songs){
-    const m = meta(b);
-    if(!m.title || !m.key || !parse(b).toks.length){ bad.push((m.title || b.slice(0, 15)) + '(제목, 조, 코드를 확인해 주세요)'); continue; }
-    if(b.length > 40000){ bad.push(m.title + '(너무 깁니다)'); continue; }
-    const same = list.find(x => x.title.replace(/\s/g, '') === m.title.replace(/\s/g, '')), over = same && confirm(`‘${m.title}’ 악보가 이미 있습니다.\n새 악보로 바꿀까요?\n\n취소를 누르면 하나 더 올립니다.`);
-    tell('bsay', `올리는 중… ${m.title}`); const o = await put(over ? same.id : newId(), b, over ? [same.updated] : [], true);
-    if(o.ok) ok++; else bad.push(`${m.title}(${o.error || '저장하지 못했습니다'})`);
-  }
-  paint(); tell('bsay', (ok ? `${ok}곡을 올렸습니다. ` : '') + (bad.length ? '올리지 못한 것: ' + bad.join(', ') : ''), bad.length); return !bad.length;
-}
 $('up').onchange = e => { const f = [...e.target.files]; e.target.value = ''; files(f); };
 async function files(all){
-  const pics = all.filter(x => /^image\//.test(x.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(x.name)), f = all.filter(x => /\.txt$/i.test(x.name) || x.type === 'text/plain'), odd = all.length - pics.length - f.length;
-  if(odd) tell('bsay', '그림(jpg, png)이나 악보파일(txt)만 올릴 수 있습니다. PDF 악보는 화면을 찍은 그림으로 올려 주세요.', true);
-  const t = await Promise.all(f.map(async x => { const b = await x.arrayBuffer(); try { return new TextDecoder('utf-8', {fatal:true}).decode(b); } catch(_) { return new TextDecoder('euc-kr').decode(b); } })); if(t.length) await take(t); if(pics.length) await fresh(pics.sort((a, b) => a.name.localeCompare(b.name, 'ko', {numeric:true})));
+  const pics = all.filter(x => /^image\//.test(x.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(x.name));
+  if(pics.length < all.length) tell('bsay', '그림(jpg, png)만 올릴 수 있습니다. PDF 악보는 화면을 찍은 그림으로 올려 주세요.', true);
+  if(pics.length) await fresh(pics.sort((a, b) => a.name.localeCompare(b.name, 'ko', {numeric:true})));
 }
 // 파일 고르기: 한 번 고른 폴더를 브라우저가 기억해 다음부터 그 폴더가 먼저 열립니다 (처음에는 다운로드 폴더)
 $('pick').onclick = async () => {
   if(!window.showOpenFilePicker) return $('up').click();
-  try { const h = await showOpenFilePicker({id:'praise-sheet', startIn:'downloads', multiple:true, types:[{description:'악보 그림과 악보파일', accept:{'image/*':['.jpg','.jpeg','.png','.webp','.gif','.bmp'], 'text/plain':['.txt']}}]}); files(await Promise.all(h.map(x => x.getFile()))); }
+  try { const h = await showOpenFilePicker({id:'praise-sheet', startIn:'downloads', multiple:true, types:[{description:'악보 그림', accept:{'image/*':['.jpg','.jpeg','.png','.webp','.gif','.bmp']}}]}); files(await Promise.all(h.map(x => x.getFile()))); }
   catch(e) { if(e.name !== 'AbortError') $('up').click(); }
 };
 for(const n of ['dragover','dragleave','drop']) $('board').addEventListener(n, e => { e.preventDefault(); $('board').classList.toggle('drop', n === 'dragover'); if(n === 'drop') files([...e.dataTransfer.files]); });
@@ -334,9 +320,6 @@ $('save').onclick = async () => {
 };
 // 새 그림은 악보보다 먼저 보냅니다
 async function sendPics(J){ for(const id of J.pics) if(!pics[id].sent){ const o = await ask({op:'putpic', id, data:pics[id].data}); if(!o.ok) return o; pics[id].sent = true; } return {ok:true}; }
-$('paste').onclick = () => { $('paste-box').hidden = false; $('paste-t').focus(); };
-$('paste-no').onclick = () => { $('paste-box').hidden = true; };
-$('paste-ok').onclick = async () => { const b = $('paste-ok'); b.disabled = true; if(await take([$('paste-t').value])){ $('paste-t').value = ''; $('paste-box').hidden = true; } b.disabled = false; };
 $('find').oninput = paint;
 /* ---------- 악보 한 장 보기와 고치기 ---------- */
 async function open(id){

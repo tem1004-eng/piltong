@@ -775,7 +775,7 @@ tbody th,.date{white-space:nowrap}
 
   const V = {
     notes: () => '',
-    songs: () => '<h2>찬양악보</h2><iframe class="fin" id="song" src="songs.html" title="찬양악보"></iframe>',
+    songs: () => '<h2>찬양악보</h2><iframe class="fin" id="song" src="songs.html?t=' + Date.now() + '" title="찬양악보"></iframe>',
     money: () => '<h2>재정노트</h2><iframe class="fin" id="fin" src="finance.html" title="재정노트"></iframe>',
     home(){
       const t = today(), up = D.events.filter(e => (e.end || e.date) >= t).slice(0, 6), m = month(), r = D.months.rows[m - 1];
