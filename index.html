@@ -200,6 +200,12 @@ tbody th,.date{white-space:nowrap}
 .onpaper{display:none}
 .fin{display:block;width:100%;height:420px;border:0}.fin[hidden],#prog[hidden],#prog-new[hidden],#prog-say[hidden]{display:none}
 #prog{display:block;width:100%;height:max(560px,calc(100dvh - 90px));margin-top:14px;border:3px solid var(--ink);border-radius:20px;background:#fff}
+/* 재정프로그램을 볼 때: 메뉴 아래부터 화면 끝까지 꽉 채웁니다 */
+body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;height:100vh;height:100dvh}.prog-on #site>*{flex:none}.prog-on .hero,.prog-on .pptbar{display:none}.prog-on nav{position:relative}.prog-on nav .wrap{padding-top:4px}
+.prog-on #site>main{flex:1 1 0;min-height:0;width:100%;max-width:none;margin:0;padding:0!important;display:flex;flex-direction:column}.prog-on #view{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:0;padding:0;gap:0;max-width:none}
+.prog-on #fin-pick{flex:none;flex-wrap:nowrap;gap:8px;padding:5px 12px 7px;justify-content:center}.prog-on #fin-pick h2{font-size:1.15rem;white-space:nowrap}.prog-on #fin-pick .btn{min-height:36px;padding:3px 12px;font-size:.95rem;white-space:nowrap;box-shadow:none}.prog-on #prog-say{margin:0 12px 6px;font-size:.85rem}
+.prog-on #prog{flex:1 1 0;min-height:0;height:auto;margin:0;border:0;border-top:2px solid var(--ink);border-radius:0}
+@media(max-width:480px){.prog-on #prog-new span{display:none}}#prog-new{gap:0;white-space:pre}
 #fin-pick h2{margin:0}#fin-pick h2:has([aria-pressed=false]){background:none}#fin-pick h2 button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}#prog-say{margin:12px 0 0;font-size:.95rem}#fin-pick .btn[aria-pressed=true]{background:var(--pc)}#prog-new{min-height:36px;padding:3px 14px;font-size:.95rem;color:inherit;text-decoration:none}
 @media(min-width:900px){.checks{grid-template-columns:1fr 1fr;align-items:start}.checks h3{grid-column:1/-1}}
 @media(max-width:760px){
@@ -812,7 +818,7 @@ tbody th,.date{white-space:nowrap}
   const V = {
     notes: () => '',
     songs: () => '<h2>찬양악보</h2><iframe class="fin" id="song" src="songs.html?t=' + Date.now() + '" title="찬양악보"></iframe>',
-    money: () => `<div class="hrow" id="fin-pick" role="group" aria-label="재정 화면 고르기"><h2><button type="button" data-fin="note" aria-pressed="true">재정노트</button></h2><button type="button" class="btn jua" data-fin="prog" aria-pressed="false">💰 재정프로그램</button><a class="btn jua" id="prog-new" href="${PROG}" target="_blank" rel="noopener" hidden>새 창으로 열기 ↗</a></div><p class="lead" id="prog-say" hidden>여기서 쓰는 장부는 새 창이나 주소로 직접 연 장부와 따로 저장됩니다. 쓰시던 장부는 그쪽에서 ‘데이터 저장’을 누른 뒤, 여기서 ‘데이터 불러오기’로 가져오세요.</p><iframe class="fin" id="fin" src="finance.html" title="재정노트"></iframe>`,
+    money: () => `<div class="hrow" id="fin-pick" role="group" aria-label="재정 화면 고르기"><h2><button type="button" data-fin="note" aria-pressed="true">재정노트</button></h2><button type="button" class="btn jua" data-fin="prog" aria-pressed="false">💰 재정프로그램</button><a class="btn jua" id="prog-new" href="${PROG}" target="_blank" rel="noopener" hidden>새 창<span>으로 열기</span> ↗</a></div><p class="lead" id="prog-say" hidden>여기서 쓰는 장부는 새 창이나 주소로 직접 연 장부와 따로 저장됩니다. 쓰시던 장부는 그쪽에서 ‘데이터 저장’을 누른 뒤, 여기서 ‘데이터 불러오기’로 가져오세요.</p><iframe class="fin" id="fin" src="finance.html" title="재정노트"></iframe>`,
     home(){
       const t = today(), up = D.events.filter(e => (e.end || e.date) >= t).slice(0, 6), m = month(), r = D.months.rows[m - 1];
       const now = D.items.filter(active);
@@ -885,7 +891,7 @@ tbody th,.date{white-space:nowrap}
     slideNav();
     let turn = 0;
     $('pal').addEventListener('click', () => { const a = talk(); $('say').textContent = a[++turn % a.length]; });
-    $('lock').addEventListener('click', () => leave(() => { if(!memoLock()) return; gcClose(); D = null; PW = ''; notes = []; loaded = false; cur = null; turnNo++; $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); }));
+    $('lock').addEventListener('click', () => leave(() => { if(!memoLock()) return; gcClose(); D = null; PW = ''; notes = []; loaded = false; cur = null; turnNo++; document.body.classList.remove('prog-on'); $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); }));
     show('home');
   }
   function show(k){
@@ -896,13 +902,14 @@ tbody th,.date{white-space:nowrap}
     $('view').innerHTML = (sub ? subs(k) : '') + V[k]();
     document.querySelectorAll('nav button').forEach(a => { if(a.dataset.go === top){ a.setAttribute('aria-current', 'page'); const w = a.parentNode; w.scrollLeft = a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2; } else a.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
-    cur = null; turnNo++; if(k === 'notes') books(); if(k === 'money') money('fin'); if(k === 'songs') money('song'); document.querySelector('.pptbar').hidden = k === 'songs' || k === 'home';
+    document.body.classList.remove('prog-on'); cur = null; turnNo++; if(k === 'notes') books(); if(k === 'money') money('fin'); if(k === 'songs') money('song'); document.querySelector('.pptbar').hidden = k === 'songs' || k === 'home';
   }
   // 재정노트: finance.html 을 끼워 넣고, 내용 길이에 맞춰 높이를 늘립니다
   // 재정노트와 재정프로그램을 바꿔 보여 줍니다. 가린 쪽도 그대로 두어 하던 일이 남아 있습니다
   function finPick(to){
     const prog = to === 'prog'; let f = $('prog');
     if(prog && !f){ f = document.createElement('iframe'); f.id = 'prog'; f.title = '재정프로그램'; f.allow = 'clipboard-write; fullscreen'; f.src = PROG; $('fin').after(f); }
+    document.body.classList.toggle('prog-on', prog); scrollTo(0, 0);
     $('fin').hidden = prog; if(f) f.hidden = !prog; $('prog-new').hidden = !prog; $('prog-say').hidden = !prog || !!D.ledger; document.querySelector('.pptbar').hidden = prog;
     document.querySelectorAll('[data-fin]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fin === to));
   }
