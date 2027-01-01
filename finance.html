@@ -117,7 +117,7 @@ nav{gap:8px;padding-top:4px;padding-bottom:4px}nav button{border:2px solid var(-
  <span id="src"></span><button id="reset" hidden>불러온 자료 지우기</button></div>
 <div class="panel" id="empty" style="margin-top:24px" hidden><h2>헌금관리 자료를 불러오세요</h2><p>헌금관리 프로그램에서 저장한 JSON 파일을 고르면 회계보고서가 만들어집니다. 한 번 불러오면 이 브라우저에 저장되어 다음에도 바로 보이고, 새 파일을 올리면 연도별로 쌓입니다. 자료는 ‘PPT용 이미지 만들기’로 메일과 텔레그램에 보낼 때 말고는 인터넷으로 나가지 않습니다. 여러 사람이 쓰는 컴퓨터에서는 다 쓴 뒤 자료를 지우세요.</p><button class="main" id="load2">자료 불러오기</button></div>
 <main>
- <section id="p-item" hidden><div class="panel"><button type="button" id="iback">← 돌아가기</button><h2 id="ititle"></h2><p id="isum"></p><p id="isay" role="status"></p><button type="button" id="iadd">내역 추가</button><div id="inew"></div><div class="scroll"><table id="itable"></table></div><p class="hint">여기서 고치면 이 브라우저의 재정노트에만 반영됩니다. 헌금관리 프로그램의 자료는 바뀌지 않습니다.</p></div></section>
+ <section id="p-item" hidden><div class="panel"><button type="button" id="iback">← 돌아가기</button><h2 id="ititle"></h2><p id="isum"></p><p id="isay" role="status"></p><button type="button" id="iadd">내역 추가</button><div id="inew"></div><div class="scroll"><table id="itable"></table></div><p class="hint">여기서 고치면 이 브라우저의 재정결산에만 반영됩니다. 헌금관리 프로그램의 자료는 바뀌지 않습니다.</p></div></section>
  <p class="hint tip1" id="hint">수입·지출 항목을 누르면 그 항목의 1년 내역을 보고 고칠 수 있습니다.</p>
  <section id="p-report"><div id="report"></div></section>
  <section id="p-month" hidden>
@@ -126,7 +126,7 @@ nav{gap:8px;padding-top:4px;padding-bottom:4px}nav button{border:2px solid var(-
  <section id="p-ledger" hidden><div class="panel"><h2>거래내역</h2>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"><select id="lt" aria-label="구분"><option value="">수입·지출 전체</option><option value="1">수입</option><option value="0">지출</option></select><select id="lc" aria-label="항목"></select><input type="search" id="lq" placeholder="세부 항목·메모·금액 검색" aria-label="검색"></div>
   <p id="lsum"></p><div id="ledwrap"><table id="led"></table></div></div></section>
- <section id="p-check" hidden><div class="panel" id="edits" hidden><h2>재정노트에서 고친 내역</h2><p>헌금관리 프로그램에는 반영되지 않았습니다. 이 목록을 보고 헌금관리에서도 고쳐 두면 두 자료가 같아집니다.</p><ul id="elist"></ul></div><div class="panel"><h2>확인이 필요한 내역</h2><p>선택한 연도 전체를 자동으로 살펴본 결과입니다. 잘못이라는 뜻은 아니며, 고칠 것이 있으면 결산보고서에서 그 항목을 눌러 고치거나, 헌금관리 프로그램에서 수정한 뒤 자료를 다시 불러오세요.</p><div id="checks"></div></div></section>
+ <section id="p-check" hidden><div class="panel" id="edits" hidden><h2>재정결산에서 고친 내역</h2><p>헌금관리 프로그램에는 반영되지 않았습니다. 이 목록을 보고 헌금관리에서도 고쳐 두면 두 자료가 같아집니다.</p><ul id="elist"></ul></div><div class="panel"><h2>확인이 필요한 내역</h2><p>선택한 연도 전체를 자동으로 살펴본 결과입니다. 잘못이라는 뜻은 아니며, 고칠 것이 있으면 결산보고서에서 그 항목을 눌러 고치거나, 헌금관리 프로그램에서 수정한 뒤 자료를 다시 불러오세요.</p><div id="checks"></div></div></section>
 </main>
 <div id="tip"></div>
 <script id="core">
