@@ -198,7 +198,9 @@ tbody th,.date{white-space:nowrap}
 .savebar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:#fff;border-top:3px solid var(--ink);padding:10px 16px}
 .savebar output{flex:1 1 150px;color:var(--muted);font-weight:700;font-size:.95rem}.savebar output.bad{color:var(--red)}
 .onpaper{display:none}
-.fin{display:block;width:100%;height:420px;border:0}
+.fin{display:block;width:100%;height:420px;border:0}.fin[hidden],#prog[hidden],#prog-new[hidden],#prog-say[hidden]{display:none}
+#prog{display:block;width:100%;height:max(560px,calc(100dvh - 90px));margin-top:14px;border:3px solid var(--ink);border-radius:20px;background:#fff}
+#fin-pick h2{margin:0}#fin-pick h2:has([aria-pressed=false]){background:none}#fin-pick h2 button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}#prog-say{margin:12px 0 0;font-size:.95rem}#fin-pick .btn[aria-pressed=true]{background:var(--pc)}#prog-new{min-height:36px;padding:3px 14px;font-size:.95rem;color:inherit;text-decoration:none}
 @media(min-width:900px){.checks{grid-template-columns:1fr 1fr;align-items:start}.checks h3{grid-column:1/-1}}
 @media(max-width:760px){
  body{font-size:17px}h2{font-size:1.65rem}
@@ -344,6 +346,7 @@ tbody th,.date{white-space:nowrap}
   $('ppw').addEventListener('input', enter);
   $('gate-form').addEventListener('submit', e => { e.preventDefault(); enter(); });
 
+  const PROG = 'https://copro8001.vercel.app/';   // 재정프로그램 주소
   const PAGES = [['home','처음','yellow'],['focus','목회 중점','pink'],['months','월별 일정','sky'],['evangelism','전도주일','orange'],['officers','교회조직','purple'],['ministry','사역과 담당','mint'],['review','점검과 확정','yellow'],['notes','설교노트','coral'],['songs','찬양악보','pink'],['money','재정노트','mint']];
   const SUBS = [['officers','2027년 직분자'],['groups','우림과 둠밈'],['baptism','수세현황']];   // 교회조직 안의 세 페이지
   const subs = k => `<div class="subs" role="group" aria-label="교회조직 페이지">${SUBS.map(x => `<button type="button" class="btn jua" data-go="${x[0]}"${x[0] === k ? ' aria-current="page"' : ''}>${x[1]}</button>`).join('')}</div>`;
@@ -809,7 +812,7 @@ tbody th,.date{white-space:nowrap}
   const V = {
     notes: () => '',
     songs: () => '<h2>찬양악보</h2><iframe class="fin" id="song" src="songs.html?t=' + Date.now() + '" title="찬양악보"></iframe>',
-    money: () => '<h2>재정노트</h2><iframe class="fin" id="fin" src="finance.html" title="재정노트"></iframe>',
+    money: () => `<div class="hrow" id="fin-pick" role="group" aria-label="재정 화면 고르기"><h2><button type="button" data-fin="note" aria-pressed="true">재정노트</button></h2><button type="button" class="btn jua" data-fin="prog" aria-pressed="false">💰 재정프로그램</button><a class="btn jua" id="prog-new" href="${PROG}" target="_blank" rel="noopener" hidden>새 창으로 열기 ↗</a></div><p class="lead" id="prog-say" hidden>여기서 쓰는 장부는 새 창이나 주소로 직접 연 장부와 따로 저장됩니다. 쓰시던 장부는 그쪽에서 ‘데이터 저장’을 누른 뒤, 여기서 ‘데이터 불러오기’로 가져오세요.</p><iframe class="fin" id="fin" src="finance.html" title="재정노트"></iframe>`,
     home(){
       const t = today(), up = D.events.filter(e => (e.end || e.date) >= t).slice(0, 6), m = month(), r = D.months.rows[m - 1];
       const now = D.items.filter(active);
@@ -896,6 +899,14 @@ tbody th,.date{white-space:nowrap}
     cur = null; turnNo++; if(k === 'notes') books(); if(k === 'money') money('fin'); if(k === 'songs') money('song'); document.querySelector('.pptbar').hidden = k === 'songs' || k === 'home';
   }
   // 재정노트: finance.html 을 끼워 넣고, 내용 길이에 맞춰 높이를 늘립니다
+  // 재정노트와 재정프로그램을 바꿔 보여 줍니다. 가린 쪽도 그대로 두어 하던 일이 남아 있습니다
+  function finPick(to){
+    const prog = to === 'prog'; let f = $('prog');
+    if(prog && !f){ f = document.createElement('iframe'); f.id = 'prog'; f.title = '재정프로그램'; f.allow = 'clipboard-write; fullscreen'; f.src = PROG; $('fin').after(f); }
+    $('fin').hidden = prog; if(f) f.hidden = !prog; $('prog-new').hidden = $('prog-say').hidden = !prog; document.querySelector('.pptbar').hidden = prog;
+    document.querySelectorAll('[data-fin]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fin === to));
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-fin]'); if(b && D) finPick(b.dataset.fin); });
   function money(id){
     const f = $(id);
     f.addEventListener('load', () => { const b = f.contentDocument.body; new f.contentWindow.ResizeObserver(() => { f.style.height = Math.ceil(b.offsetHeight) + 'px'; }).observe(b); });
