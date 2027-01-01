@@ -903,10 +903,18 @@ tbody th,.date{white-space:nowrap}
   function finPick(to){
     const prog = to === 'prog'; let f = $('prog');
     if(prog && !f){ f = document.createElement('iframe'); f.id = 'prog'; f.title = '재정프로그램'; f.allow = 'clipboard-write; fullscreen'; f.src = PROG; $('fin').after(f); }
-    $('fin').hidden = prog; if(f) f.hidden = !prog; $('prog-new').hidden = $('prog-say').hidden = !prog; document.querySelector('.pptbar').hidden = prog;
+    $('fin').hidden = prog; if(f) f.hidden = !prog; $('prog-new').hidden = !prog; $('prog-say').hidden = !prog || !!D.ledger; document.querySelector('.pptbar').hidden = prog;
     document.querySelectorAll('[data-fin]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fin === to));
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-fin]'); if(b && D) finPick(b.dataset.fin); });
+  // 재정프로그램이 열리면 장부만 열 수 있는 열쇠를 건네줍니다. 그러면 어느 기기에서 열어도 같은 장부가 보입니다
+  window.addEventListener('message', async e => {
+    const f = $('prog'), to = new URL(PROG).origin;
+    if(!f || e.source !== f.contentWindow || e.origin !== to || !e.data || e.data.type !== 'ledger-hello' || !D) return;
+    let out = {}; const w = e.source;
+    if(D.ledger) try { out = await (await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({password: PW, ledger: {op:'key'}})})).json(); } catch {}
+    if(D) w.postMessage({type:'ledger-key', key: out.key || ''}, to);
+  });
   function money(id){
     const f = $(id);
     f.addEventListener('load', () => { const b = f.contentDocument.body; new f.contentWindow.ResizeObserver(() => { f.style.height = Math.ceil(b.offsetHeight) + 'px'; }).observe(b); });
