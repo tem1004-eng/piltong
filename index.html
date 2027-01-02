@@ -491,17 +491,19 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
   };
   const dot = c => `<i class="dot ${FAITH[c][1]}" role="img" aria-label="${FAITH[c][0]}"></i>`;
   // 권사, 집사, 성도, 다음세대 차례로, 그 안에서는 가나다순
-  const RANK = ['권사', '집사', '성도', '다음세대'], CLERGY = /목사|전도사|강도사/;
+  const RANK = ['권사', '집사', '성도', '다음세대'], CLERGY = /목사|전도사|강도사|사모/;
+  // 전체성도에 교역자를 넣었어도 교역자 칸에만 나오게 합니다. 직분을 안 적었거나 붙여 적은 것도 알아봅니다
+  const inStaff = n => staffOn().some(x => { const v = whoIs(STAFF + '/' + x[1]); return CLERGY.test(x[0]) && (bare(v) === bare(n) || n.replace(/\s/g, '').startsWith(v.replace(/\s/g, ''))); });
   const rankOf = w => {
     const next = x => placeOf(x) in D.groups.next, n = whoIs(w), job = n.split(' ')[1] || '';
-    if(CLERGY.test(job)) return -1;
+    if(CLERGY.test(job) || isRoster(w) && inStaff(n)) return -1;
     if(isRoster(w) ? next(w) : job === '학생' || roster().some(r => next(r) && isSame(n, r))) return 3;
     return job === '권사' ? 0 : job === '집사' ? 1 : 2;
   };
   // 전체성도의 구분: 교역자는 ‘섬기는 분들’에서, 은퇴·시무·명예권사와 집사 남·여는 2027년 직분자에서 가져옵니다
   const postOf = (w, job) => { const n = whoIs(w), two = twins(n), x = posts().find(v => { const k = placeOf(v); return k !== DEL && k.includes(job) && (two ? whoIs(v) === n : bare(whoIs(v)) === bare(n)); }); return x ? placeOf(x) : ''; };
   const sexOf = w => (postOf(w, '집사').match(/\((남|여)\)/) || whoIs(w).match(/\((남|여)\)/) || [])[1] || '';
-  const clergy = () => { const a = staffOn().filter(x => CLERGY.test(x[0]) || x[0] === '사모').map(x => STAFF + '/' + x[1]); return a.concat(inOrder(roster()).filter(w => rankOf(w) < 0 && !a.some(v => bare(whoIs(v)) === bare(whoIs(w))))); };
+  const clergy = () => { const a = staffOn().filter(x => CLERGY.test(x[0])).map(x => STAFF + '/' + x[1]); return a.concat(inOrder(roster()).filter(w => rankOf(w) < 0 && !inStaff(whoIs(w)))); };
   const sections = () => {
     const all = inOrder(roster()), at = i => all.filter(w => rankOf(w) === i), cut = (a, names, of, rest) => [...names.map(t => [t, a.filter(w => of(w) === t)]), [rest, a.filter(w => !names.includes(of(w)))]].filter(x => x[1].length);
     return [['교역자', [['', clergy()]]], ['권사', cut(at(0), ['은퇴권사', '시무권사', '명예권사'], w => postOf(w, '권사'), '구분 확인 필요')], ['집사', cut(at(1), ['남', '여'], sexOf, '남·여 확인 필요')], ['성도', [['', at(2)]]], ['다음세대', [['', at(3)]]]]
@@ -519,8 +521,8 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
   const TURN = () => canTurn() ? ' 마우스로 이름을 잡고 끌면 그 칸 안에서 차례를 바꿀 수 있습니다.' : '';
   const HOLD = () => D.edit ? p('이름을 꾹 누르면 고치거나 옮길 수 있습니다.' + TURN() + GAP(), 'note') : '';
   const rosterHtml = () => {
-    const all = inOrder(roster()), n = c => all.filter(w => faithOf(w) === c).length;
-    return `<section class="roster"${addTag('roster')}><div class="hrow"><h2>전체성도 ${all.filter(w => rankOf(w) >= 0).length}명</h2>${plus('roster', '성도 추가')}</div>${p((D.edit > 3 ? '이름을 누르면 신급, 이름, 직분, 조를 고치거나 삭제하거나 박스에 넣을 수 있습니다.' : '이름을 꾹 누르면 신급과 이름, 직분을 고치거나 박스에 넣을 수 있습니다.') + ' 빨간색으로 바꾸면 수세현황의 세례교인 명단에도 올라갑니다.')}
+    const all = inOrder(roster()).filter(w => rankOf(w) >= 0), n = c => all.filter(w => faithOf(w) === c).length;
+    return `<section class="roster"${addTag('roster')}><div class="hrow"><h2>전체성도 ${all.length}명</h2>${plus('roster', '성도 추가')}</div>${p((D.edit > 3 ? '이름을 누르면 신급, 이름, 직분, 조를 고치거나 삭제하거나 박스에 넣을 수 있습니다.' : '이름을 꾹 누르면 신급과 이름, 직분을 고치거나 박스에 넣을 수 있습니다.') + ' 빨간색으로 바꾸면 수세현황의 세례교인 명단에도 올라갑니다.')}
       <p class="legend">${Object.keys(FAITH).map(c => `<span>${dot(c)}${FAITH[c][0]} ${n(c)}명</span>`).join('')}</p>
       ${sections().map(([t, a, n]) => `<h3>${t} <small>${n}명</small></h3>${a.map(([s, b]) => `${s ? `<h4>${s} <small>${b.length}명</small></h4>` : ''}${s.includes('확인') ? p(t === '집사' ? '이름을 꾹 눌러 남·여를 골라 주세요.' : '2027년 직분자에 넣으면 그 구분으로 들어갑니다.', 'note') : ''}${whoList(b, 'card', '꾹 누르면 고칠 수 있습니다', t !== '교역자')}`).join('')}`).join('')}</section>`;
   };
@@ -974,7 +976,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
       <div class="hrow"><h2>유아세례자</h2>${plus(INF, '이름 추가')}</div>${p('위 집례 기록과 따로, 날짜 없이 이름만 적혀 있는 분들입니다.')}${D.edit ? `<div${addTag(INF)}>${names(inBox(INF), 'card', INF)}</div>` : list(B.infant, 'ul', 'names card')}${goneHtml(gone())}`;
     },
     groups(){
-      const c = {우림:['#3b8fd0','#d9efff'], 둠밈:['#e0962a','#ffefc9']}, now = k => placed(roster(), k);
+      const c = {우림:['#3b8fd0','#d9efff'], 둠밈:['#e0962a','#ffefc9']}, now = k => placed(roster(), k).filter(w => k !== NONE || rankOf(w) >= 0);
       return `<h2>우림과 둠밈</h2>${HOLD()}${D.groups.intro.map(x => p(x)).join('')}${list(D.groups.aims)}
       <div class="group clergy" style="--c:#8f78dd;--s:#ece5ff"><h3>교역자 <small>${clergy().length}명</small></h3>${names(clergy())}</div>
       <div class="seat"><div class="front jua">✝ 강단 (회중석에서 볼 때)</div>${Object.entries(D.groups.list).map(([k, g]) => `<div class="group"${addTag(k)} style="--c:${c[k][0]};--s:${c[k][1]}"><h3>${gem(c[k][0])}${esc(k)}조</h3><p class="note">${esc(g.seat)} 자리 · 조장 ${now(k + ' 조장').length}명, 조원 ${now(k).length}명</p><p class="leaders"${addTag(k + ' 조장')}>조장: <span${turnBox(k + ' 조장')}>${whoRow(now(k + ' 조장'))}</span></p>${names(now(k), '', k)}</div>`).join('')}</div>
