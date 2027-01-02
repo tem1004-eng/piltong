@@ -35,7 +35,7 @@ CanvasRenderingContext2D.prototype.drawImage = function(im, ...a){
   this.save(); path(); this.clip(); draw.call(this, im, ...a); this.restore();
   if(c.line && c.line !== 'none'){ this.save(); this.strokeStyle = c.line; this.lineWidth = c.lw; path(); this.stroke(); this.restore(); }
 };
-async function work(buf, only){
+async function work(buf, only, dpi = 300, pick){   // dpi 600은 고품질 인쇄용, pick은 그릴 쪽 번호
   await ready; const bytes = new Uint8Array(buf); let d = new HwpDocument(bytes), n = d.pageCount(); const read = x => new DOMParser().parseFromString(x, 'image/svg+xml').documentElement;
   let text = ''; try { text = d.getTextFileUnicode(); const j = JSON.parse(text); text = typeof j === 'string' ? j : j.text || text; } catch {}
   if(only){ d.free(); return say({t:'text', text}); }   // 글만 필요할 때
@@ -43,13 +43,14 @@ async function work(buf, only){
   let web = true; try { await fonts(chars); } catch { web = false; } last = ''; d.free(); d = new HwpDocument(bytes); n = d.pageCount();   // 글꼴이 다 온 뒤에 다시 읽어 글자 너비를 맞춥니다
   say({t:'count', n});
   for(let i = 0; i < n; i++){
-    const info = JSON.parse(d.getPageInfo(i)), w = info.width, h = info.height, z = Math.min(300 / 96, 5000 / Math.max(w, h)), c = document.createElement('canvas');
+    if(pick && !pick.includes(i)) continue;
+    const info = JSON.parse(d.getPageInfo(i)), w = info.width, h = info.height, z = Math.min(dpi, dpi / 60 * 1000 / Math.max(w, h) * 96) / 96, c = document.createElement('canvas');
     cut = cuts(read(d.renderPageSvg(i))); d.renderPageToCanvas(i, c, z); const pw = c.width, ph = c.height; if(!pw || !ph) throw Error('canvas');
-    const out = await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', .93))).arrayBuffer(); c.width = c.height = 0;
+    const out = await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', dpi > 300 ? .95 : .93))).arrayBuffer(); c.width = c.height = 0;
     say({t:'page', i, w, h, pw, ph, buf:out}, [out]);
   }
   d.free(); say({t:'done', web});
 }
-addEventListener('message', e => { if(e.source === parent && e.data?.t === 'hwp') work(e.data.buf, e.data.only).catch(x => say({t:'fail', why:String(x).slice(0, 200)})); });
+addEventListener('message', e => { if(e.source === parent && e.data?.t === 'hwp') work(e.data.buf, e.data.only, e.data.dpi, e.data.pick).catch(x => say({t:'fail', why:String(x).slice(0, 200)})); });
 say({t:'hello'});
 </script></body></html>
