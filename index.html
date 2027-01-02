@@ -270,6 +270,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
 #me-list{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink);border-bottom:2px solid var(--ink);background:#fff}#me-list li+li{border-top:1px solid var(--line)}#me-list .none{padding:22px 14px}#me-list button{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;min-height:54px;padding:8px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}#me-list button:hover,.me-near button:hover{background:#fff3c4}#me-list b{font-size:1.1rem;overflow-wrap:anywhere}#me-list small{color:var(--muted);font-weight:400}#me-list .no{text-align:center}
 #memo article{display:grid;gap:12px;padding:16px;border:2px solid var(--line);border-radius:16px;background:#fff}#memo article p{margin:0}#memo article .at{color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--line)}#memo article .body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:1.1rem}.me-near{display:grid}.me-near button{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;align-items:center;min-height:46px;padding:6px 10px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.me-near b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:480px){#me-list button{grid-template-columns:1.8em minmax(0,1fr)}#me-list .at{grid-column:2}}
 #memo-big a{color:inherit;text-decoration:none}#me-list .me-row .btn{min-height:40px;padding:3px 14px}
+.reads li{display:flex;flex-wrap:wrap;align-items:center;border:2px solid var(--line);border-radius:14px;background:#fff}.reads li>[data-copy]{flex:1 1 0;min-width:0;width:auto;height:auto;border:0;background:none;border-radius:12px}.reads li:hover{border-color:var(--ink)}#bul .reads .copied::after{content:'✓ 복사'}.reads li>.st-add{flex:none;width:auto;height:auto;margin-right:10px;padding:6px 10px;border:2px dashed #c62f3b;border-radius:999px;background:#fff;color:#c62f3b;font-weight:700;min-height:40px;display:block}.st-add:hover{background:#ffeef1!important}.sts{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px}.reads .st{display:grid;place-content:center;justify-items:center;gap:0;width:78px;height:78px;min-height:0;padding:0;border:3px double #c62f3b;border-radius:50%;background:#fff7f7;color:#c62f3b;text-align:center;line-height:1.15;transform:rotate(-9deg)}.reads .st:nth-child(even){transform:rotate(6deg)}.reads .st b{min-width:0;padding:0;background:none;font-size:1.25rem}.reads .st small{color:inherit;font-size:.72rem}.reads .st span{font-size:.85rem;font-weight:700}.reads .st.new{animation:stamp .35s ease-out}@keyframes stamp{from{transform:scale(2.2) rotate(-20deg);opacity:0}}@media(prefers-reduced-motion:reduce){.reads .st.new{animation:none}}#mv .st-days{grid-template-columns:1fr}#mv .st-days .btn{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 18px}#mv .st-days b{font-weight:400;color:#c62f3b;white-space:nowrap}#mv .st-days span{text-align:left;white-space:nowrap}#mv .st-days small{display:block;margin:0}
 #memo-big{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:12px;border:3px solid var(--ink);border-radius:20px;background:#fff;color:var(--ink);text-align:center}#memo-big img{display:block;max-width:100%;max-height:calc(100dvh - 120px);margin:0 auto 10px;border-radius:10px}#memo-big .me-row{justify-content:center}
 @media print{.pptbar{display:none}}
 #ppt{width:min(680px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink)}#ppt::backdrop{background:rgba(31,43,82,.55)}#ppt h3{margin:0;font-size:1.5rem}#ppt-say{margin:8px 0 14px;font-weight:700}#ppt-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ppt-pics img{display:block;width:100%;border:2px solid var(--line);border-radius:10px}#ppt .row{margin-top:16px}
@@ -1093,7 +1094,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
   let bul = 'give', book = null, giveDay = '';   // book: 재정장부. 화면이 열려 있는 동안만 기억합니다
   const freshBoard = () => ({list:null, say:'', bad:false, post:freshMemo()});
   let bds = {mission:freshBoard(), prayer:freshBoard()};
-  const bdLeft = () => Object.values(bds).some(b => b.post.dirty || b.post.busy), bdClear = () => { bds = {mission:freshBoard(), prayer:freshBoard()}; book = null; giveDay = ''; bul = 'give'; };
+  const bdLeft = () => Object.values(bds).some(b => b.post.dirty || b.post.busy), bdClear = () => { bds = {mission:freshBoard(), prayer:freshBoard()}; book = null; giveDay = ''; bul = 'give'; stamps = null; };
   const bulHtml = () => `<div class="subs" role="group" aria-label="주보작업 항목">${BULS.map(x => `<button type="button" class="btn jua" data-bul="${x[0]}"${x[0] === bul ? ' aria-current="page"' : ''}>${x[1]}</button>`).join('')}</div><div id="bul"></div>`;
   const bulOpen = () => { ({give:giveOpen, read:readOpen, verse:verseOpen}[bul] || bdOpen)(); };
   async function copyText(t, el){
@@ -1140,14 +1141,47 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
     const t = $('give-t'); if(t) t.style.height = Math.min(t.scrollHeight + 8, 900) + 'px';
   }
   // 교독문목차와 주일오후제목본문: 누르면 주보에 붙일 글이 복사됩니다
-  const readOpen = () => { $('bul').innerHTML = `<h2>교독문목차</h2>${p('새찬송가 뒤에 있는 교독문 1번부터 137번까지입니다. 줄을 누르면 번호와 제목이 복사됩니다.')}<input class="find" type="search" id="bul-find" placeholder="번호나 제목 찾기" aria-label="교독문 찾기"><div class="subs" role="group" aria-label="교독문 나누기" id="read-tabs"></div><p id="bul-say" role="status"></p><div id="bul-list"></div>`; readDraw(''); };
+  const readOpen = () => { $('bul').innerHTML = `<h2>교독문목차</h2>${p('새찬송가 뒤에 있는 교독문 1번부터 137번까지입니다. 줄을 누르면 번호와 제목이 복사되고, ‘도장’을 누르면 몇 월 몇째 주에 했는지 찍어 둡니다.')}<input class="find" type="search" id="bul-find" placeholder="번호나 제목 찾기" aria-label="교독문 찾기"><div class="subs" role="group" aria-label="교독문 나누기" id="read-tabs"></div><p id="bul-say" role="status"></p><div id="bul-list"></div>`; readDraw(''); stampLoad(); };
+  // 교독문 도장: 몇 월 몇째 주에 했는지 찍어 둡니다. 게시판과 같은 방법으로 한 줄에 하나씩 저장합니다 ('번호 날짜')
+  let stamps = null, stampBusy = false;   // null: 아직 가져오지 않음
+  const canStamp = () => D.board > 1 && !window.PREVIEW, NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
+  const stDay = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }, dow = d => new Date(d + 'T00:00:00Z').getUTCDay();
+  const weekOf = d => `${Number(d.slice(5, 7))}월 ${NTH[Math.ceil(Number(d.slice(8)) / 7) - 1]} 주`;   // d 는 주일 날짜
+  const stampsOf = n => (stamps || []).filter(x => x.no === n).sort((a, b) => a.date < b.date ? 1 : -1);
+  const readQ = () => $('bul-find') ? $('bul-find').value.trim() : '', readAgain = () => { if($('read-tabs')) readDraw(readQ()); };
+  const readSay = (t, bad) => { const s = $('bul-say'); if(s && $('read-tabs')){ s.textContent = t; s.style.color = bad ? 'var(--red)' : ''; } };
+  function stampLoad(){
+    if(!canStamp()) return readSay('도장은 서버 코드를 새로 배포한 뒤부터 찍을 수 있습니다.'); const my = D;
+    memoAsk({board:'reading', op:'list'}).then(o => { if(D !== my) return; if(o.ok && o.list) stamps = o.list.map(x => { const m = x.body.match(/^(\d+) (\d{4}-\d\d-\d\d)$/); return m && {id:x.id, no:Number(m[1]), date:m[2]}; }).filter(Boolean); else return readSay(o.error || '도장을 가져오지 못했습니다.', true); readAgain(); });
+  }
+  const stampHtml = n => { const a = stampsOf(n); return canStamp() && stamps ? `<button type="button" class="st-add" data-stampno="${n}" aria-label="${n}번에 도장 찍기">도장</button>${a.length ? `<div class="sts">${a.map(x => `<button type="button" class="st" data-unstamp="${esc(x.id)}" aria-label="${esc(x.date.slice(0, 4) + '년 ' + weekOf(x.date))} 도장"><small>${x.date.slice(0, 4)}</small><b>${Number(x.date.slice(5, 7))}월</b><span>${weekOf(x.date).split(' ')[1]} 주</span></button>`).join('')}</div>` : ''}` : ''; };
+  function stampAsk(n){
+    if(stampBusy || $('mv')) return; const r = READINGS.find(x => x[0] === n), t = today(), now = stDay(t, (7 - dow(t)) % 7), g = mvOpen(), fix = d => stDay(d, -dow(d));
+    g.innerHTML = `<h3 id="mv-t">교독문 ${n}번</h3><p>${esc(r[1])}<br>언제 하셨나요?</p><div class="st-days">${[[now, now === t ? '오늘' : '이번 주일'], [stDay(now, -7), '지난 주일'], [stDay(now, -14), '지지난 주일']].map(([d, w]) => `<button type="button" class="btn jua" data-stampday="${d}"><span>${w}<small>${md(d)}</small></span><b>${weekOf(d)}</b></button>`).join('')}</div><form><label>다른 날짜<input type="date" id="st-d" required min="2000-01-01" max="2099-12-31"></label><p class="note" id="st-w" role="status"></p><button type="submit" class="btn jua go">이 날짜로 도장 찍기</button></form><button type="button" class="more" data-to="">그만두기</button>`;
+    $('st-d').addEventListener('input', () => { const d = $('st-d').value; $('st-w').textContent = d ? `${d.slice(0, 4) === fix(d).slice(0, 4) ? '' : fix(d).slice(0, 4) + '년 '}${weekOf(fix(d))} (${md(fix(d))})${dow(d) ? '로 찍습니다. 그 주가 시작되는 주일입니다.' : ''}` : ''; });
+    g.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const d = $('st-d').value; g.close(); stampPut(n, fix(d)); });
+    g.addEventListener('click', e => { const b = e.target.closest('button'); if(!b || b.type === 'submit') return; g.close(); if(b.dataset.stampday) stampPut(n, b.dataset.stampday); });
+    g.showModal();
+  }
+  async function stampPut(n, date){
+    const my = D; if(stampBusy) return; if(stampsOf(n).some(x => x.date === date)) return readSay(`${n}번에는 ${weekOf(date)} 도장이 이미 있습니다.`);
+    stampBusy = true; readSay('도장을 찍는 중…'); const id = newId(), o = await memoAsk({board:'reading', op:'save', id, base:[], stamp:new Date().toISOString(), body:`${n} ${date}`, pics:[]}); if(D !== my) return; stampBusy = false;
+    if(!o.ok) return readSay(o.error || '도장을 찍지 못했습니다. 다시 눌러 주세요.', true);
+    stamps.push({id, no:n, date}); readAgain(); readSay(`${n}번에 ${weekOf(date)} 도장을 찍었습니다.`); const b = document.querySelector(`[data-unstamp="${id}"]`); if(b) b.classList.add('new');
+  }
+  async function stampDel(id){
+    const x = (stamps || []).find(v => v.id === id), my = D; if(!x || stampBusy || !confirm(`교독문 ${x.no}번의 ${x.date.slice(0, 4)}년 ${weekOf(x.date)} 도장을 지울까요?`)) return;
+    stampBusy = true; readSay('도장을 지우는 중…'); const o = await memoAsk({board:'reading', op:'del', id}); if(D !== my) return; stampBusy = false;
+    if(!o.ok) return readSay(o.error || '도장을 지우지 못했습니다.', true); stamps = stamps.filter(v => v.id !== id); readAgain(); readSay('도장을 지웠습니다.');
+  }
   const READ_TABS = [['일반', 1, 87], ['예식과 절기', 88, 137]]; let readTab = '일반';
   function readDraw(q){
     const hit = READINGS.filter(x => !q || String(x[0]) === q || (x[1] + ' ' + x[2]).replace(/\s/g, '').includes(q.replace(/\s/g, '')));
     const num = READINGS.find(x => String(x[0]) === q);
-    $('read-tabs').innerHTML = READ_TABS.map(([t, a, b]) => `<button type="button" class="btn jua" data-read="${t}"${!q && t === readTab ? ' aria-current="page"' : ''}>${t} <small>${a}~${b}번</small></button>`).join('');
+    $('read-tabs').innerHTML = READ_TABS.map(([t, a, b]) => `<button type="button" class="btn jua" data-read="${t}"${!q && t === readTab ? ' aria-current="page"' : ''}>${t} <small>${a}~${b}번</small></button>`).join('') + (canStamp() && stamps ? `<button type="button" class="btn jua" data-read="도장"${!q && readTab === '도장' ? ' aria-current="page"' : ''}>도장 찍은 것 <small>${new Set(stamps.map(x => x.no)).size}개</small></button>` : '');
+    const inked = !q && readTab === '도장' ? READINGS.filter(x => stampsOf(x[0]).length).sort((x, y) => stampsOf(x[0])[0].date < stampsOf(y[0])[0].date ? 1 : -1) : null;
     // 찾을 때는 양쪽을 다 보여 주고, 그냥 볼 때는 고른 쪽만 보여 줍니다
-    $('bul-list').innerHTML = (num ? [[`${num[0]}번`, [num]]] : []).concat(READ_TABS.filter(x => q || x[0] === readTab).map(([t, a, b]) => [t, hit.filter(x => x[0] >= a && x[0] <= b && x !== num)]).filter(x => x[1].length)).map(([t, a]) => `<h3>${t}</h3><ol class="reads">${a.map(x => `<li><button type="button" data-copy="${esc(`교독문 ${x[0]}번 (${x[1]})`)}"><b>${x[0]}</b><span>${esc(x[1])}${x[2] && x[2].replace(/\s/g, '') !== x[1].replace(/\s/g, '') ? `<small>${esc(x[2])}</small>` : ''}</span></button></li>`).join('')}</ol>`).join('') || p('찾는 교독문이 없습니다.');
+    $('bul-list').innerHTML = (inked ? (inked.length ? [['도장 찍은 것 (새것부터)', inked]] : []) : num ? [[`${num[0]}번`, [num]]] : []).concat(READ_TABS.filter(x => q || x[0] === readTab).map(([t, a, b]) => [t, hit.filter(x => x[0] >= a && x[0] <= b && x !== num)]).filter(x => x[1].length)).map(([t, a]) => `<h3>${t}</h3><ol class="reads">${a.map(x => `<li><button type="button" data-copy="${esc(`교독문 ${x[0]}번 (${x[1]})`)}"><b>${x[0]}</b><span>${esc(x[1])}${x[2] && x[2].replace(/\s/g, '') !== x[1].replace(/\s/g, '') ? `<small>${esc(x[2])}</small>` : ''}</span></button>${stampHtml(x[0])}</li>`).join('')}</ol>`).join('') || p(inked ? '아직 도장을 찍은 교독문이 없습니다.' : '찾는 교독문이 없습니다.');
   }
   const verseOpen = () => { $('bul').innerHTML = `<h2>주일오후제목본문</h2>${p('성경 66권에서 핵심 구절을 한 절씩 뽑고 제목을 붙였습니다. 누르면 제목과 본문이 복사됩니다.')}<input class="find" type="search" id="bul-find" placeholder="성경, 제목, 낱말 찾기" aria-label="제목과 본문 찾기"><p id="bul-say" role="status"></p><div id="bul-list"></div>${p('구절: 성경전서 개역개정판 (저작권: 대한성서공회). 제목은 제안이니 고쳐 쓰셔도 됩니다.', 'note')}`; verseDraw(''); };
   function verseDraw(q){
@@ -1214,6 +1248,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
     if(b.dataset.bul){ bul = b.dataset.bul; $('view').innerHTML = bulHtml(); bulOpen(); return document.querySelector('.subs [aria-current]').focus({preventScroll:true}); }
     if(!b.closest('#bul')) return;
     if(b.dataset.copy){ document.querySelectorAll('#bul .copied').forEach(x => x.classList.remove('copied')); if(await copyText(b.dataset.copy)) b.classList.add('copied'); else $('bul-say').textContent = '복사하지 못했습니다. 글을 길게 눌러 복사해 주세요.'; return; }
+    if(b.dataset.stampno) return stampAsk(Number(b.dataset.stampno)); if(b.dataset.unstamp) return stampDel(b.dataset.unstamp);
     if(b.dataset.read){ readTab = b.dataset.read; $('bul-find').value = ''; $('bul-say').textContent = ''; readDraw(''); return document.querySelector('#read-tabs [aria-current]').focus({preventScroll:true}); }
     if(b.dataset.give !== undefined){ const g = b.dataset.give;
       if(g === 'again') return giveOpen(true); if(g === 'copy') return copyText($('give-t').value, $('bul-say'));
