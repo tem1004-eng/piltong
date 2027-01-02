@@ -160,7 +160,7 @@ tbody th,.date{white-space:nowrap}
 .group{background:linear-gradient(var(--s),#fff 190px);border:3px solid var(--c);border-radius:24px;padding:20px;display:grid;gap:12px;align-content:start}
 .group h3{font-size:1.8rem;display:flex;align-items:center;gap:10px}
 .group h3 svg{width:46px;height:auto}
-.group .note{margin-top:-8px}
+.group .note{margin-top:-8px}.clergy h3 small{color:var(--muted);font-size:1rem}
 .leaders{background:#fff;border:2px dotted var(--c);border-radius:14px;padding:10px 14px;font-weight:700}
 .names{list-style:none;padding:0;columns:2;column-gap:18px}
 .names li{padding:3px 0;break-inside:avoid}
@@ -976,6 +976,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
     groups(){
       const c = {우림:['#3b8fd0','#d9efff'], 둠밈:['#e0962a','#ffefc9']}, now = k => placed(roster(), k);
       return `<h2>우림과 둠밈</h2>${HOLD()}${D.groups.intro.map(x => p(x)).join('')}${list(D.groups.aims)}
+      <div class="group clergy" style="--c:#8f78dd;--s:#ece5ff"><h3>교역자 <small>${clergy().length}명</small></h3>${names(clergy())}</div>
       <div class="seat"><div class="front jua">✝ 강단 (회중석에서 볼 때)</div>${Object.entries(D.groups.list).map(([k, g]) => `<div class="group"${addTag(k)} style="--c:${c[k][0]};--s:${c[k][1]}"><h3>${gem(c[k][0])}${esc(k)}조</h3><p class="note">${esc(g.seat)} 자리 · 조장 ${now(k + ' 조장').length}명, 조원 ${now(k).length}명</p><p class="leaders"${addTag(k + ' 조장')}>조장: <span${turnBox(k + ' 조장')}>${whoRow(now(k + ' 조장'))}</span></p>${names(now(k), '', k)}</div>`).join('')}</div>
       <h2>다음 세대</h2><div class="next">${[...Object.keys(D.groups.next), ...(now(NONE).length ? [NONE] : [])].map(k => [k, now(k)]).map(([k, a]) => `<div${addTag(k)}><h3>${esc(k)} ${a.length}명</h3>${names(a, '', k)}</div>`).join('')}</div>${goneHtml(gone('roster'))}`;
     },
@@ -1289,7 +1290,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
         [`${name} 준비 체크리스트`, [tb(['날짜', '준비할 일'], evHalf(h).map(x => [md(x.date), x.checks.map((c, i) => (x.done[i] ? '☑ ' : '☐ ') + c.t).join('\n')]), [3, 9])]], ['준비주간 기도', [{p:E.prayNote}, tb(['요일', '기도 제목', '준비할 일'], E.prayer, [1.2, 6, 6])]]]]; },
     officers: () => ['2027년 직분자', [['섬기는 분들', [tb(['맡은 일', '이름'], staffOn().map(x => [x[0], whoIs(STAFF + '/' + x[1])]), [4, 7])]], ['2027년 직분자', (D.officers || []).flatMap(([k]) => { const a = postsIn(k).map(whoIs); return a.length ? [{h:k}, {names:a}] : []; })]]],
     groups(){ const now = k => placed(roster(), k).map(whoIs);
-      return ['우림과 둠밈', [['우림과 둠밈', [...D.groups.intro.map(x => ({p:x})), {list:D.groups.aims}]], ...Object.keys(D.groups.list).map(k => [k + '조', [{h:'조장'}, {names:now(k + ' 조장')}, {h:'조원'}, {names:now(k)}]]), ['다음 세대', Object.keys(D.groups.next).flatMap(k => now(k).length ? [{h:k}, {names:now(k)}] : [])]]]; },
+      return ['우림과 둠밈', [['우림과 둠밈', [...D.groups.intro.map(x => ({p:x})), {list:D.groups.aims}]], ...(clergy().length ? [['교역자', [{names:clergy().map(whoIs)}]]] : []), ...Object.keys(D.groups.list).map(k => [k + '조', [{h:'조장'}, {names:now(k + ' 조장')}, {h:'조원'}, {names:now(k)}]]), ['다음 세대', Object.keys(D.groups.next).flatMap(k => now(k).length ? [{h:k}, {names:now(k)}] : [])]]]; },
     members: () => ['전체성도', sections().flatMap(([t, a, n]) => a.map(([s, b]) => [`${s ? (s.includes('권사') ? s : `${t} ${s}`) : t} ${b.length}명`, [{names:b.map(whoIs)}]]))],
     baptism(){ const all = rites(); return ['수세현황', [['세례와 학습', [tb(['구분', '인원'], RITE.map(k => [k, riteOf(k).length + '명']), [5, 5])]], ['집례 기록', [tb(['날짜', '구분', '이름'], riteDays().flatMap(d => RITE.map(k => [`${d.slice(0, 4)}년 ${md(d).replace(/\(.*/, '')}`, k, placed(all, d + ' ' + k).map(whoIs).join(', ')]).filter(x => x[2])), [4.3, 2.4, 7])]], ['세례교인 명단', [{names:baptized().map(whoIs)}]]]]; },
     ministry: () => ['사역과 담당', [['사역과 담당', [{p:D.ministry.intro}, tb(['사역', '핵심 내용', '담당'], D.ministry.rows.map(x => [x[0], x[1], x[3]]), [3, 7, 3])]]]],
