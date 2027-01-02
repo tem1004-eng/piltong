@@ -1121,11 +1121,13 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
     return x;
   }
   const isGift = t => t.type === 'income' && !['이월금', '예비비', '기타수입'].includes(t.category);
+  // 명단 맨 앞에 차례대로 적는 분들. 코드가 공개되어 있으므로 이름 대신 첫 세 글자를 숫자로 바꾸어 둡니다 (재정프로그램과 같습니다)
+  const FIRST = [48094589, 51035158, 48270088, 44601644], nameRank = n => { const i = FIRST.indexOf([...n.replace(/\s/g, '').slice(0, 3)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)); return i < 0 ? FIRST.length : i; };
   function giveText(d){
     const cats = (book.incomeCategories || []), nameOf = id => id === undefined || id === null ? '무명' : (book.members.find(m => m.id === id) || {name:'(명단에서 지운 성도)'}).name, g = new Map();
     book.transactions.filter(t => isGift(t) && t.date === d).forEach(t => { if(!g.has(t.category)) g.set(t.category, new Map()); g.get(t.category).set(String(t.memberId), nameOf(t.memberId)); });
     const at = c => { const i = cats.indexOf(c.split(' (세부) (')[0]); return i < 0 ? cats.length : i; }, ko = (a, b) => a.localeCompare(b, 'ko');
-    const body = [...g].sort(([a], [b]) => at(a) - at(b) || ko(a, b)).map(([c, n]) => `■ ${c.replace(/^(.*) \(세부\) \((.*)\)$/, '$1 ($2)')}\n${[...n.values()].sort(ko).join(', ')}`);
+    const body = [...g].sort(([a], [b]) => at(a) - at(b) || ko(a, b)).map(([c, n]) => `■ ${c.replace(/^(.*) \(세부\) \((.*)\)$/, '$1 ($2)')}\n${[...n.values()].sort((a, b) => nameRank(a) - nameRank(b) || ko(a, b)).join(', ')}`);
     return `${d.slice(0, 4)}년 ${md(d)} 헌금하신 분\n\n${body.join('\n\n') || '이 날짜에 등록된 헌금이 없습니다.'}`;
   }
   async function giveOpen(again){

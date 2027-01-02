@@ -33,7 +33,7 @@ function checkBulletin(t, c){
   const DULL = /^(예배|주일|준비|시작|신년|특별|첫|계획|상반기|하반기|담임목사|목사|목사님|맞이|전도|대상자|정하기|성도|온|교회|기도회|준비주간|방문)$/;
   const words = s => sq(s) && [...new Set(s.replace(/\([^)]*\)/g, ' ').split(/[\s·:,]+/).map(w => w.replace(/(과|와)$/, '')).filter(w => !DULL.test(w) && !/^\d+(주|월|일|년)?/.test(w)).map(w => { const k = w.replace(/(기도회|예배|주일|주년|회)$/, ''); return k.length > 2 ? k : w; }).filter(w => w.length > 1))] || [];
   const find = (x, keys) => ads.map((l, i) => keys.some(k => tight(l).includes(k)) ? i : -1).filter(i => i >= 0);
-  const line = x => `ㅁ ${x.date === S ? '오늘' : md(x.date)}${x.end > x.date ? ` ~ ${md(x.end)}` : ''} ${x.kind === 'v' ? '변용세 목사님이 오셔서 함께 예배합니다' : x.kind === 'a' ? '온 세대 예배로 드립니다' : x.kind === 'b' ? '오후예배는 전도사님이 인도합니다' : /주일$/.test(x.title) ? x.title + '입니다' : x.title + ((x.title.charCodeAt(x.title.length - 1) - 44032) % 28 > 0 ? '이' : '가') + ' 있습니다'}`;
+  const line = x => `ㅁ ${x.date === S ? '오늘' : md(x.date)}${x.end > x.date ? ` ~ ${md(x.end)}` : ''} ${x.kind === 'v' ? x.title.replace(/ ?맞이$/, '') + '이 오셔서 함께 예배합니다' : x.kind === 'a' ? '온 세대 예배로 드립니다' : x.kind === 'b' ? '오후예배는 전도사님이 인도합니다' : /주일$/.test(x.title) ? x.title + '입니다' : x.title + ((x.title.charCodeAt(x.title.length - 1) - 44032) % 28 > 0 ? '이' : '가') + ' 있습니다'}`;
   const soon = (c.items || []).filter(x => 'etvab'.includes(x.kind) && !/준비$/.test(x.title) && x.end >= S && no(x.date) <= N + ('ab'.includes(x.kind) ? 7 : 14) && !('ab'.includes(x.kind) && c.items.some(y => y.date === x.date && (y.kind === 't' || /오후예배 쉼/.test(y.title))))); let hit = 0;
   for(const x of soon){
     const keys = x.kind === 'a' ? ['온세대'] : x.kind === 'b' ? ['전도사'] : words(x.title).concat(tight(x.title.replace(/\([^)]*\)/g, ''))), rows = find(x, keys);
