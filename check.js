@@ -24,6 +24,7 @@ function checkBulletin(t, c){
   if(!news.length) say('no', '교회소식 칸을 찾지 못해 광고는 일정표만 보고 견주었습니다.');
   const ads = [...news, '', ...plan];
   const datesIn = l => { const a = [...l.matchAll(/(?:(\d{1,2})\s*월\s*|(\d{1,2})\s*\/\s*)?(\d{1,2})\s*(일|(?=[^\d\/:장절명개독조주분시]|$))/g)].map(m => { const mo = +(m[1] || m[2] || 0), d = +m[3]; if(!mo && m[4] !== '일') return ''; if(mo) return real(yearOf(mo), mo, d); const here = real(Y, +S.slice(5, 7), d); return here && no(here) >= N - 7 ? here : (k => real(+k.slice(0, 4), +k.slice(5, 7), d))(ymd(N + 28)); }).filter(Boolean);
+    for(const m of l.matchAll(/(\d+)\s*월\s*(첫|둘|셋|넷|다섯)째\s*주일?\s*부터\s*(\d)\s*주/g)){ const y = yearOf(+m[1]); let d = no(real(y, +m[1], 1)); while(wd(ymd(d)) !== '주일') d++; d += 7 * '첫둘셋넷다'.indexOf(m[2][0]); for(let i = 0; i < +m[3]; i++) a.push(ymd(d + 7 * i)); }   // ‘1월 둘째 주부터 4주’
     if(/오늘|금일/.test(l)) a.push(S); if(/다음\s*주일/.test(l)) a.push(ymd(N + 7)); return a; };
   const quarter = t.match(/(\d)\s*\/\s*4\s*분기/); if(quarter){ const q = Math.ceil(+S.slice(5, 7) / 3); if(+quarter[1] !== q) say('fix', `일정표 제목이 ‘${quarter[1]}/4 분기 일정’입니다.`, `${+S.slice(5, 7)}월은 ${q}/4 분기입니다.`, `${q}/4 분기 일정`); }
   const past = [...new Set(plan.flatMap(l => [...l.matchAll(/(\d+)\s*월\s*(\d+)\s*일/g)].map(m => real(yearOf(+m[1]), +m[1], +m[2]))).filter(d => d && d < S))]; if(past.length) say('see', `일정표에 지난 날짜가 남아 있습니다: ${past.map(md).join(', ')}`, '지난 일정은 지우고 앞으로 있을 일정을 넣어 주세요.');
@@ -34,11 +35,11 @@ function checkBulletin(t, c){
   const words = s => sq(s) && [...new Set(s.replace(/\([^)]*\)/g, ' ').split(/[\s·:,]+/).map(w => w.replace(/(과|와)$/, '')).filter(w => !DULL.test(w) && !/^\d+(주|월|일|년)?/.test(w)).map(w => { const k = w.replace(/(기도회|예배|주일|주년|회)$/, ''); return k.length > 2 ? k : w; }).filter(w => w.length > 1))] || [];
   const find = (x, keys) => ads.map((l, i) => keys.some(k => tight(l).includes(k)) ? i : -1).filter(i => i >= 0);
   const line = x => `ㅁ ${x.date === S ? '오늘' : md(x.date)}${x.end > x.date ? ` ~ ${md(x.end)}` : ''} ${x.kind === 'v' ? x.title.replace(/ ?맞이$/, '') + '이 오셔서 함께 예배합니다' : x.kind === 'a' ? '온 세대 예배로 드립니다' : x.kind === 'b' ? '오후예배는 전도사님이 인도합니다' : /주일$/.test(x.title) ? x.title + '입니다' : x.title + ((x.title.charCodeAt(x.title.length - 1) - 44032) % 28 > 0 ? '이' : '가') + ' 있습니다'}`;
-  const soon = (c.items || []).filter(x => 'etvab'.includes(x.kind) && !/준비$/.test(x.title) && x.end >= S && no(x.date) <= N + ('ab'.includes(x.kind) ? 7 : 14) && !('ab'.includes(x.kind) && c.items.some(y => y.date === x.date && (y.kind === 't' || /오후예배 쉼/.test(y.title))))); let hit = 0;
+  const soon = (c.items || []).filter(x => 'etvab'.includes(x.kind) && !/준비( \(|$)/.test(x.title) && x.end >= S && no(x.date) <= N + ('ab'.includes(x.kind) ? 7 : 14) && !('ab'.includes(x.kind) && c.items.some(y => y.date === x.date && (y.kind === 't' || /오후예배 쉼/.test(y.title))))); let hit = 0;
   for(const x of soon){
-    const keys = x.kind === 'a' ? ['온세대'] : x.kind === 'b' ? ['전도사'] : words(x.title).concat(tight(x.title.replace(/\([^)]*\)/g, ''))), rows = find(x, keys);
+    const keys = x.kind === 'a' ? ['온세대'] : x.kind === 'b' ? ['전도사'] : words(x.title).concat(tight(x.title.replace(/\([^)]*\)/g, '')), /제직훈련/.test(x.title) ? ['직분자훈련', '직분자교육'] : [], /첫 주일/.test(x.title) ? ['첫주'] : []), rows = find(x, keys);
     if(!rows.length){ say(x.date === S && /주일|예배/.test(x.title) ? 'see' : 'fix', `광고에 없습니다: ${md(x.date)} ${x.title}`, `목회홈 일정에 ${x.date === S ? '오늘' : `${no(x.date) - N}일 뒤에`} 잡혀 있습니다.`, line(x)); continue; }
-    const got = rows.flatMap(i => { const a = datesIn(ads[i]); return a.length ? a : i && datesIn(ads[i - 1]).length ? datesIn(ads[i - 1]) : []; }), mates = (c.items || []).filter(y => keys.some(k => tight(y.title).includes(k)));
+    const got = rows.flatMap(i => { const a = datesIn(ads[i]); if(a.length) return a; const up = i && ads[i - 1].trim() ? datesIn(ads[i - 1]) : []; if(up.length) return up; for(let j = i + 1; j < i + 3 && ads[j] && ads[j].trim() && !/^\s*ㅁ/.test(ads[j]); j++){ const d = datesIn(ads[j]); if(d.length) return d; } return []; }), mates = (c.items || []).filter(y => !/준비( \(|$)/.test(y.title) && keys.some(k => tight(y.title).includes(k)));
     if(!got.length) say('see', `‘${x.title}’ 광고에 날짜가 없습니다.`, `목회홈에는 ${md(x.date)}${x.end > x.date ? ` ~ ${md(x.end)}` : ''}입니다.`);
     else if(!got.some(d => mates.concat(x).some(y => d >= y.date && d <= y.end))) say('fix', `‘${x.title}’ 날짜가 다릅니다: 주보는 ${md(got[0])}`, `목회홈에는 ${md(x.date)}${x.end > x.date ? ` ~ ${md(x.end)}` : ''}입니다.`);
     else hit++;
@@ -92,10 +93,11 @@ function checkBulletin(t, c){
 
   // 8. 향기로운 예물: 지난 주일 장부
   const iGift = at(l => /^향기로운예물/.test(tight(l)));
-  if(c.gifts && iGift >= 0){ const day = ymd(N - 7), g = {}; let k = ''; L.slice(iGift + 1).forEach(l => { const s = tight(l), h = /^(십일조|감사(헌금)?|주정(헌금)?|주일(헌금)?|선교(헌금)?|건축(헌금)?|기타|극동방송.*|구제(헌금)?|절기.*)$/.test(s); if(h){ k = s; g[k] = g[k] || []; } else if(k && s) g[k].push(...l.replace(/\([^)]*\)/g, ' ').split(/[\s,·]+/).filter(w => /^[가-힣]{2,4}$/.test(w))); });
+  if(c.gifts && iGift >= 0){ const day = ymd(N - 7), g = {}; let k = ''; L.slice(iGift + 1).forEach(l => { const s = tight(l), h = /^(십일조|감사(헌금)?|주정(헌금)?|주일(헌금)?|선교(헌금)?|건축(헌금)?|기타|극동방송.*|구제(헌금)?|절기.*)$/.test(s); if(h){ k = s; g[k] = g[k] || []; } else if(k && s) g[k].push(...(l.replace(/\s+\(/g, '(').match(/[^\s,·()]+(?:\([^)]*\))?/g) || []).filter(w => /^[가-힣]{2,4}(\(|$)/.test(w))); });
     const plain = a => new Set([...a].map(n => n.replace(/\(.*$/, '').split(' ')[0])), bad = []; let n = 0;
+    const alts = w => w.match(/[가-힣]{2,4}/g) || [w], lack = (a, b) => { const has = new Set(b.flatMap(alts)); return [...new Set(a.filter(w => !alts(w).some(x => has.has(x))).map(w => w.replace(/\(.*$/, '').split(' ')[0]))]; };   // ‘남편(아내)’처럼 적은 분은 어느 이름이든 같으면 맞는 것으로 봅니다
     if(!c.gifts.length) say('no', `장부에 ${md(day)} 헌금이 아직 없어 ‘향기로운 예물’은 견주지 못했습니다.`);
-    else { c.gifts.forEach(([cat, who]) => { const s = tight(cat), key = Object.keys(g).find(x => s.slice(0, 2) === x.slice(0, 2)) || (/방송/.test(s) ? Object.keys(g).find(x => /방송/.test(x)) : ''); if(!key){ bad.push(`${cat}: 주보에 칸이 없습니다 (장부 ${[...plain(who)].join(', ')})`); return; } const a = plain(who), b = plain(g[key]), m = [...a].filter(x => !b.has(x)), e = [...b].filter(x => !a.has(x)); n++; if(m.length) bad.push(`${key}에 빠진 이름: ${m.join(', ')}`); if(e.length) bad.push(`${key}에 있는데 장부에 없는 이름: ${e.join(', ')}`); });
+    else { c.gifts.forEach(([cat, who]) => { const s = tight(cat), key = Object.keys(g).find(x => s.slice(0, 2) === x.slice(0, 2)) || (/방송/.test(s) ? Object.keys(g).find(x => /방송/.test(x)) : ''); if(!key){ bad.push(`${cat}: 주보에 칸이 없습니다 (장부 ${[...plain(who)].join(', ')})`); return; } const m = lack(who, g[key]), e = lack(g[key], who); n++; if(m.length) bad.push(`${key}에 빠진 이름: ${m.join(', ')}`); if(e.length) bad.push(`${key}에 있는데 장부에 없는 이름: ${e.join(', ')}`); });
       if(bad.length) say('fix', `‘향기로운 예물’이 ${md(day)} 장부와 다릅니다.`, bad.join('\n')); else say('ok', `‘향기로운 예물’ ${n}가지가 ${md(day)} 장부와 같습니다.`); } }
 
   // 9. 지난주 주보에서 고치지 않은 것

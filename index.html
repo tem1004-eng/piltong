@@ -93,7 +93,7 @@ main section{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .two>div{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 
 /* 다가오는 일정: 뜯는 달력 */
-.events{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.events .pl-go{border-radius:16px;text-align:left}.events{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .events li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center}
 .events time{display:grid;justify-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;overflow:hidden;line-height:1.2;padding-bottom:3px}
 .events time i{font-style:normal;font-size:.8rem;font-weight:700;background:var(--pink);width:100%;text-align:center;border-bottom:2px solid var(--ink);padding:1px 0}
@@ -981,7 +981,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
       const t = today(), up = D.events.filter(e => (e.end || e.date) >= t).slice(0, 6), m = month(), r = D.months.rows[m - 1];
       const now = D.items.filter(active);
       return `<h2>지금 체크할 것</h2>${now.length ? checks(now, '', true) : p('지금 체크할 것은 없습니다. 일정 2주 전이 되면 여기에 나옵니다.')}<div id="board">${board()}</div><div class="two"><div><h2>다가오는 일정</h2>${up.length ? `<ul class="events">${up.map(e => { const n = day(e.date) - day(t); return `<li><time datetime="${e.date}"><i>${Number(e.date.slice(5, 7))}월</i><b>${Number(e.date.slice(8))}</b><small>${md(e.date).slice(-2, -1)}요일</small></time><span>${planned(e.title)}${e.end ? `<br><span class="note">${md(e.end)}까지</span>` : ''}</span><span class="dday">${n > 0 ? n + '일 남음' : n === 0 ? '오늘' : '진행 중'}</span></li>`; }).join('')}</ul>` : p('2027년 일정을 모두 마쳤습니다.')}<button type="button" class="more" data-go="months">한 해 일정 모두 보기</button></div>
-      <div><h2>${esc(r[0])}: ${esc(r[2])}</h2>${kv([['강조', r[1]], ['할 일', r[4]], ...D.items.filter(x => (x.kind === 'a' || x.kind === 'b') && Number(x.date.slice(5, 7)) === m).map(x => [x.title.slice(0, 5), md(x.date) + ' · ' + (x.kind === 'a' ? '협동목사 찬양인도와 오후예배, 온 세대 예배' : '전도사 오후예배 인도')])], planned)}</div></div>
+      <div><h2>${esc(r[0])}: ${esc(r[2])}</h2>${kv([['강조', r[1]], ['할 일', r[4]], ...D.items.filter(x => (x.kind === 'a' || x.kind === 'b') && Number(x.date.slice(5, 7)) === m).map(x => [x.title.slice(0, 5), md(x.date) + ' · ' + (x.kind === 'a' ? '협동목사 찬양인도와 오후예배, 온 세대 예배' : '전도사 오후예배 인도')]), ...(m === 1 && D.items.some(isTraining) ? [['제직훈련', '1월 10 · 17 · 24 · 31일 주일 오후예배 시간 (4주)']] : [])], planned)}</div></div>
       <h2>한 해를 여는 말씀</h2>${p(D.intro)}${p(D.verseNote)}${table(['구분', '성구', '말씀의 초점'], D.verses)}
       <h2>섬기는 분들</h2>${kv(staffOn().map(([k, n]) => [k, whoIs(STAFF + '/' + n)]))}`;
     },
@@ -1032,8 +1032,26 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
     addEventListener('pointerup', () => { from = null; });
     w.addEventListener('click', e => { if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   }
+  // 제직훈련 체크리스트는 주보에 낸 광고를 따릅니다: 1월 둘째 주일(10일)부터 4주, 그날 오후예배가 훈련예배입니다
+  const isTraining = x => x.kind === 't' && /^2027-01/.test(x.date);
+  function training(d){
+    const prep = '제직훈련 준비', w = s => s.replace(/^(제직훈련 \d주): /, '$1차: ');
+    d.items.filter(isTraining).forEach(x => { x.title = w(x.title); if(x.title !== prep) return; x.title = prep + ' (1월 10일 시작)'; x.checks.forEach((c, i) => { c.t = ['주보에 광고하기: 1월 둘째 주부터 4주, 직분자훈련예배', '전도사님께 1주차 찬양과 기도 인도 부탁하기', '이름표, 볼펜, 출석표 준비하기'][i]; }); });
+    if(d.items.some(x => isTraining(x) && x.date === '2027-01-10')) d.items = d.items.filter(x => !(x.kind === 'b' && x.date === '2027-01-10'));
+    d.events = d.events.filter(e => e.title !== prep).map(e => Object.assign({}, e, {title: w(e.title)})).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    (d.plans || []).forEach(x => { if(x.names.includes(prep)) x.names = x.names.map(w).concat(prep + ' (1월 10일 시작)').sort((a, b) => b.length - a.length); });
+  }
+  // 일정을 새로 짰으므로 전에 해 둔 제직훈련 체크는 한 번만 비웁니다. 비웠다는 표시는 교독문 도장 시트에 남깁니다 (도장은 이 줄을 읽지 않습니다)
+  async function trainReset(){
+    const my = D, MARK = 'reset 제직훈련 2027-01'; if(window.PREVIEW || !my.board || today() > '2027-01-31' || !my.items.some(isTraining)) return; try { if(localStorage.getItem('training-reset')) return; } catch {}
+    const done = () => { try { localStorage.setItem('training-reset', '1'); } catch {} }, o = await memoAsk({board:'reading', op:'list'}); if(D !== my || !o.ok || !o.list) return; if(o.list.some(x => x.body === MARK)) return done();
+    const at = new Date().toISOString(), s = await memoAsk({board:'reading', op:'save', id:newId(), base:[], stamp:at, body:MARK, pics:[]}); if(D !== my || !s.ok) return; done();
+    const had = my.items.filter(isTraining).filter(x => x.done.some(Boolean)); if(!had.length) return;
+    try { for(const x of had) if(x.done.some(Boolean)) await setAll(x, false); } catch {}
+    if(D === my && document.querySelector('nav [data-go=home][aria-current]')) show('home');
+  }
   function openSite(data){
-    D = data;
+    D = data; training(D);
     $('gate').hidden = true; $('site').hidden = false; scrollTo(0, 0);
     const k = new Date(Date.now() + 9 * 3600e3), m = k.getUTCMonth() + 1, hr = k.getUTCHours(), night = hr >= 18 || hr < 6;
     const season = m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'fall' : 'winter';
@@ -1052,7 +1070,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
     let turn = 0;
     $('pal').addEventListener('click', () => { const a = talk(); $('say').textContent = a[++turn % a.length]; });
     $('lock').addEventListener('click', () => leave(() => { if(!memoLock()) return; gcClose(); D = null; PW = ''; notes = []; loaded = false; cur = null; turnNo++; document.body.classList.remove('prog-on'); $('site').innerHTML = ''; $('site').hidden = true; $('gate').hidden = false; $('ppw').focus(); }));
-    show('home');
+    show('home'); trainReset();
   }
   function show(k){
     const sub = SUBS.some(x => x[0] === k), top = sub ? 'officers' : k;
@@ -1281,6 +1299,7 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
   // 프린트 전 피드백: 주보를 올리면 바로 check.js 가 목회홈의 자료와 견주고, 결과를 그 파일 아래에 답글로 남깁니다
   // 답글은 교독문 도장과 같은 시트에 ‘feedback {…}’ 한 줄로 저장합니다 (도장은 ‘번호 날짜’ 꼴만 읽으므로 서로 섞이지 않습니다)
   const flDate = n => { const m = n.match(/(20\d\d)\s*[년.\-_]\s*(\d{1,2})\s*[월.\-_]\s*(\d{1,2})/) || n.match(/(20\d\d)(\d\d)(\d\d)/); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : ''; }, flIsBul = n => !!flDate(n) || /주보/.test(n) && !/양식|서식/.test(n);
+  const CHECK = 2;   // 검사 기준을 고치면 하나 올립니다. 이번 주보의 옛 답글은 저절로 다시 검사합니다
   const LV = {fix:['🔴', '고치세요'], see:['🟡', '확인해 보세요'], no:['⚪', '견주지 못한 것'], ok:['🟢', '맞습니다']};
   function flReply(x, open){
     const s = fl.scan && fl.scan.id === x.id ? fl.scan : null, wait = fl.q.some(j => j.x.id === x.id); if(s || wait) return `<div class="fl-re" role="status"><b class="jua">💬 피드백을 위해 검사 중입니다</b><small>${esc(s ? s.step : '차례를 기다리는 중…')}</small></div>`;
@@ -1291,18 +1310,18 @@ body.prog-on{overflow:hidden}.prog-on #site{display:flex;flex-direction:column;h
   const flForget = id => { const r = fl.re && fl.re.get(id); if(!r) return; fl.re.delete(id); if(r.id) memoAsk({board:'reading', op:'del', id:r.id}); };
   async function flReplies(f){
     if(f.re || !f.dirs || !f.dirs.length) return; const o = await memoAsk({board:'reading', op:'list'}); if(f !== fl || f.re || !o.ok || !o.list) return; f.re = new Map();
-    o.list.forEach(v => { if(!v.body.startsWith('feedback {')) return; try { const r = JSON.parse(v.body.slice(9)); if(Array.isArray(r.list)) f.re.set(r.file, {id:v.id, base:v.updated, at:r.at, list:r.list}); } catch {} });
+    o.list.forEach(v => { if(!v.body.startsWith('feedback {')) return; try { const r = JSON.parse(v.body.slice(9)); if(Array.isArray(r.list)) f.re.set(r.file, {id:v.id, base:v.updated, at:r.at, list:r.list, ver:r.ver || 1}); } catch {} });
     // 이미 올려 둔 이번 주보에 답글이 없으면 지금 검사합니다
     const day = new Date(Date.parse(today()) - 864e5).toISOString().slice(0, 10), all = f.dirs.flatMap(d => d.files.map(x => ({x, d}))).filter(j => flDate(j.x.name) >= day).sort((a, b) => a.x.at < b.x.at ? 1 : -1)[0];
-    if(all && !f.re.has(all.x.id) && !f.q.some(j => j.x.id === all.x.id) && !(f.scan && f.scan.id === all.x.id)) f.q.push(all); flDraw(); flScan(f);
+    if(all && (f.re.get(all.x.id)?.ver || 0) < CHECK && !f.q.some(j => j.x.id === all.x.id) && !(f.scan && f.scan.id === all.x.id)) f.q.push(all); flDraw(); flScan(f);
   }
   async function flScan(f){
     if(f.scan) return;
     while(f === fl && f.q.length){
       const j = f.q.shift(), step = t => { f.scan = {id:j.x.id, step:t}; if(f === fl && !f.busy) flDraw(); }; let list; step('주보를 읽는 중…');
       try { list = await flLook(f, j, step); } catch(e) { list = [{lv:'no', t:'주보를 읽지 못해 검사하지 못했습니다.', why:/[가-힣]/.test(e.message) ? e.message : '인터넷을 확인하고 ‘주보 프린트 전 피드백’을 눌러 주세요.', add:''}]; }
-      if(f !== fl) return; if(!f.re) f.re = new Map(); const was = f.re.get(j.x.id), at = new Date().toISOString(), r = {id:was && was.id || newId(), base:was && was.base, at, list}; step('답글을 남기는 중…');
-      const o = await memoAsk({board:'reading', op:'save', id:r.id, base:r.base ? [r.base] : [], stamp:at, body:'feedback ' + JSON.stringify({file:j.x.id, at, list}), pics:[]}); if(f !== fl) return;
+      if(f !== fl) return; if(!f.re) f.re = new Map(); const was = f.re.get(j.x.id), at = new Date().toISOString(), r = {id:was && was.id || newId(), base:was && was.base, at, list, ver:CHECK}; step('답글을 남기는 중…');
+      const o = await memoAsk({board:'reading', op:'save', id:r.id, base:r.base ? [r.base] : [], stamp:at, body:'feedback ' + JSON.stringify({file:j.x.id, at, list, ver:CHECK}), pics:[]}); if(f !== fl) return;
       if(o.ok) r.base = at; else { r.off = true; r.id = was && was.id; } f.scan = null; if(f.dirs.some(d => d.files.some(x => x.id === j.x.id))) f.re.set(j.x.id, r); else if(o.ok) memoAsk({board:'reading', op:'del', id:r.id}); if(!f.busy) flDraw();
     }
   }
