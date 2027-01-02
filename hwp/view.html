@@ -35,17 +35,34 @@ CanvasRenderingContext2D.prototype.drawImage = function(im, ...a){
   this.save(); path(); this.clip(); draw.call(this, im, ...a); this.restore();
   if(c.line && c.line !== 'none'){ this.save(); this.strokeStyle = c.line; this.lineWidth = c.lw; path(); this.stroke(); this.restore(); }
 };
+// 바탕으로 깔아 둔 큰 표가 종이보다 길면 표 전체가 다음 쪽으로 밀려납니다. 한글에서는 종이 밖으로 나가 보이지 않는 빈 줄을 빼서 제자리에 둡니다
+function fit(d){
+  const i = JSON.parse(d.getPageInfo(0)), room = (i.height - i.marginTop - i.marginBottom) * 75 + 100, paras = d.getParagraphCount(0);
+  for(let p = 0; p < paras; p++) for(let c = 0; c < 60; c++){
+    let t; try { t = JSON.parse(d.getTableDimensions(0, p, c)); } catch { continue; } if(t.rowCount < 2 || t.cellCount !== t.rowCount * t.colCount) continue;
+    try {
+      const rows = Array.from({length:t.rowCount}, () => ({h:0, empty:true}));
+      for(let k = 0; k < t.cellCount; k++){ const r = rows[JSON.parse(d.getCellInfo(0, p, c, k)).row]; r.h = Math.max(r.h, JSON.parse(d.getCellProperties(0, p, c, k)).height); if(d.getCellParagraphCount(0, p, c, k) > 1 || d.getCellParagraphLength(0, p, c, k, 0)) r.empty = false; }
+      const all = () => rows.reduce((a, r) => a + r.h, 0);
+      if(rows[0].h > room / 2) while(rows.length > 1 && all() > room && rows.at(-1).empty){ d.deleteTableRow(0, p, c, rows.length - 1); rows.pop(); }
+    } catch {}
+  }
+  return d;
+}
+// 글상자보다 긴 글도 한글처럼 끝까지 보이게, 글상자를 오리는 칸을 아래로 늘립니다
+let boxes = []; const rect = CanvasRenderingContext2D.prototype.rect;
+CanvasRenderingContext2D.prototype.rect = function(x, y, w, h){ return rect.call(this, x, y, w, boxes.some(b => near(b, [x, y, w, h])) ? 9999 : h); };
 async function work(buf, only, dpi = 300, pick){   // dpi 600은 고품질 인쇄용, pick은 그릴 쪽 번호
-  await ready; const bytes = new Uint8Array(buf); let d = new HwpDocument(bytes), n = d.pageCount(); const read = x => new DOMParser().parseFromString(x, 'image/svg+xml').documentElement;
+  await ready; const bytes = new Uint8Array(buf); let d = fit(new HwpDocument(bytes)), n = d.pageCount(); const read = x => new DOMParser().parseFromString(x, 'image/svg+xml').documentElement;
   let text = ''; try { text = d.getTextFileUnicode(); const j = JSON.parse(text); text = typeof j === 'string' ? j : j.text || text; } catch {}
   if(only){ d.free(); return say({t:'text', text}); }   // 글만 필요할 때
   let chars = new Set('0123456789'); for(let i = 0; i < n; i++) read(d.renderPageSvg(i)).querySelectorAll('text').forEach(t => { for(const c of t.textContent) chars.add(c); });
-  let web = true; try { await fonts(chars); } catch { web = false; } last = ''; d.free(); d = new HwpDocument(bytes); n = d.pageCount();   // 글꼴이 다 온 뒤에 다시 읽어 글자 너비를 맞춥니다
+  let web = true; try { await fonts(chars); } catch { web = false; } last = ''; d.free(); d = fit(new HwpDocument(bytes)); n = d.pageCount();   // 글꼴이 다 온 뒤에 다시 읽어 글자 너비를 맞춥니다
   say({t:'count', n});
   for(let i = 0; i < n; i++){
     if(pick && !pick.includes(i)) continue;
     const info = JSON.parse(d.getPageInfo(i)), w = info.width, h = info.height, z = Math.min(dpi, dpi / 60 * 1000 / Math.max(w, h) * 96) / 96, c = document.createElement('canvas');
-    cut = cuts(read(d.renderPageSvg(i))); d.renderPageToCanvas(i, c, z); const pw = c.width, ph = c.height; if(!pw || !ph) throw Error('canvas');
+    const svg = read(d.renderPageSvg(i)); cut = cuts(svg); boxes = [...svg.querySelectorAll('[id^=textbox-clip] rect')].map(e => ['x', 'y', 'width', 'height'].map(k => +e.getAttribute(k))); d.renderPageToCanvas(i, c, z); const pw = c.width, ph = c.height; if(!pw || !ph) throw Error('canvas');
     const out = await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', dpi > 300 ? .95 : .93))).arrayBuffer(); c.width = c.height = 0;
     say({t:'page', i, w, h, pw, ph, buf:out}, [out]);
   }
