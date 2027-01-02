@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!-- 아래한글 파일을 쪽마다 그림으로 바꿉니다 (rhwp, MIT). 홈 화면과 떨어진 칸에서 돌고, 밖으로는 글꼴만 받으러 갑니다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; img-src data: blob:">
+<title>아래한글 변환</title></head><body><script type="module">
+import init, {HwpDocument} from './rhwp.js';
+let cx, last = '';
+globalThis.measureTextWidth = (f, t) => { cx ??= document.createElement('canvas').getContext('2d'); if(last !== f){ cx.font = f; last = f; } return cx.measureText(t).width; };
+const say = (o, t) => parent.postMessage(o, '*', t || []);
+const ready = (async () => {
+  const r = await fetch('./rhwp_bg.wasm.gz'); if(!r.ok) throw Error('wasm ' + r.status);
+  await init({module_or_path: await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()});
+})(); ready.catch(() => {});
+// 기기에 없는 글꼴 대신 쓸 글꼴에서, 이 주보에 나오는 글자가 든 조각만 받습니다
+async function fonts(chars){
+  const css = await (await fetch('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap')).text(), codes = [...chars].map(c => c.codePointAt(0));
+  const hit = u => u.split(',').some(x => { const [a, b] = x.trim().slice(2).split('-').map(v => parseInt(v, 16)); return codes.some(c => c >= a && c <= (b || a)); });
+  const use = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(m => { const g = k => (m[1].match(new RegExp(k + ':\\s*([^;]+);')) || [])[1]; return {fam:g('font-family').replace(/['"]/g, ''), w:g('font-weight'), u:g('unicode-range'), src:(m[1].match(/url\(([^)]+)\)/) || [])[1]}; }).filter(f => f.src && (!f.u || hit(f.u)));
+  await Promise.all(use.map(async f => { const face = new FontFace(f.fam, await (await fetch(f.src)).arrayBuffer(), {weight:f.w, unicodeRange:f.u || 'U+0-10FFFF'}); await face.load(); document.fonts.add(face); }));
+}
+// 동그라미나 둥근 네모 안에 넣은 사진을 그 모양대로 오립니다
+function cuts(svg){
+  const n = (e, k) => +e.getAttribute(k) || 0, out = [];
+  svg.querySelectorAll('image').forEach(im => {
+    const s = im.previousElementSibling; if(!s || !/^(ellipse|rect)$/.test(s.localName)) return;
+    const el = s.localName === 'ellipse', box = el ? [n(s, 'cx') - n(s, 'rx'), n(s, 'cy') - n(s, 'ry'), 2 * n(s, 'rx'), 2 * n(s, 'ry')] : ['x', 'y', 'width', 'height'].map(k => n(s, k)), r = el ? 0 : n(s, 'rx');
+    if((el || r) && near(box, ['x', 'y', 'width', 'height'].map(k => n(im, k)))) out.push({box, r, line:s.getAttribute('stroke'), lw:n(s, 'stroke-width') || 1});
+  });
+  return out;
+}
+const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1);
+let cut = []; const draw = CanvasRenderingContext2D.prototype.drawImage;
+CanvasRenderingContext2D.prototype.drawImage = function(im, ...a){
+  const i = a.length === 4 ? cut.findIndex(c => near(c.box, a)) : -1; if(i < 0) return draw.call(this, im, ...a);
+  const c = cut.splice(i, 1)[0], [x, y, w, h] = c.box, path = () => { this.beginPath(); if(c.r) this.roundRect(x, y, w, h, c.r); else this.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); };
+  this.save(); path(); this.clip(); draw.call(this, im, ...a); this.restore();
+  if(c.line && c.line !== 'none'){ this.save(); this.strokeStyle = c.line; this.lineWidth = c.lw; path(); this.stroke(); this.restore(); }
+};
+async function work(buf){
+  await ready; const bytes = new Uint8Array(buf); let d = new HwpDocument(bytes), n = d.pageCount(); const read = x => new DOMParser().parseFromString(x, 'image/svg+xml').documentElement;
+  let chars = new Set('0123456789'); for(let i = 0; i < n; i++) read(d.renderPageSvg(i)).querySelectorAll('text').forEach(t => { for(const c of t.textContent) chars.add(c); });
+  let web = true; try { await fonts(chars); } catch { web = false; } last = ''; d.free(); d = new HwpDocument(bytes); n = d.pageCount();   // 글꼴이 다 온 뒤에 다시 읽어 글자 너비를 맞춥니다
+  say({t:'count', n});
+  for(let i = 0; i < n; i++){
+    const info = JSON.parse(d.getPageInfo(i)), w = info.width, h = info.height, z = Math.min(300 / 96, 5000 / Math.max(w, h)), c = document.createElement('canvas');
+    cut = cuts(read(d.renderPageSvg(i))); d.renderPageToCanvas(i, c, z); const pw = c.width, ph = c.height; if(!pw || !ph) throw Error('canvas');
+    const out = await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', .93))).arrayBuffer(); c.width = c.height = 0;
+    say({t:'page', i, w, h, pw, ph, buf:out}, [out]);
+  }
+  d.free(); say({t:'done', web});
+}
+addEventListener('message', e => { if(e.source === parent && e.data?.t === 'hwp') work(e.data.buf).catch(x => say({t:'fail', why:String(x).slice(0, 200)})); });
+say({t:'hello'});
+</script></body></html>
